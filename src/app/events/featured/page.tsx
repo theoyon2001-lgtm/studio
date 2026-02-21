@@ -3,14 +3,6 @@
 
 import { useState } from "react"
 import { DashboardShell } from "@/components/dashboard-shell"
-import { 
-  Table, 
-  TableBody, 
-  TableCell, 
-  TableHead, 
-  TableHeader, 
-  TableRow 
-} from "@/components/ui/table"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -27,15 +19,16 @@ import {
   ArrowDown,
   LayoutGrid,
   Sparkles,
-  Info
+  Info,
+  GripVertical
 } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
+import { cn } from "@/lib/utils"
 
 export default function FeaturedEventsPage() {
   const { toast } = useToast()
   
-  // Mock data for featured events
   const [featuredEvents, setFeaturedEvents] = useState([
     { 
       id: "1", 
@@ -44,7 +37,9 @@ export default function FeaturedEventsPage() {
       priority: 1, 
       date: "July 15, 2024",
       image: "https://picsum.photos/seed/event1/800/600",
-      status: "Approved"
+      status: "Approved",
+      impressions: "124k",
+      ctr: "8.2%"
     },
     { 
       id: "3", 
@@ -53,7 +48,9 @@ export default function FeaturedEventsPage() {
       priority: 2, 
       date: "August 05, 2024",
       image: "https://picsum.photos/seed/event3/800/600",
-      status: "Approved"
+      status: "Approved",
+      impressions: "85k",
+      ctr: "6.5%"
     },
     { 
       id: "5", 
@@ -62,7 +59,9 @@ export default function FeaturedEventsPage() {
       priority: 3, 
       date: "June 20, 2024",
       image: "https://picsum.photos/seed/event5/800/600",
-      status: "Approved"
+      status: "Approved",
+      impressions: "92k",
+      ctr: "7.1%"
     },
   ])
 
@@ -95,170 +94,172 @@ export default function FeaturedEventsPage() {
 
   return (
     <DashboardShell>
-      <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-8 max-w-5xl mx-auto">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold font-headline tracking-tight text-primary flex items-center gap-2">
-              <Star className="h-8 w-8 text-accent fill-accent" /> Featured Events
-            </h1>
-            <p className="text-muted-foreground italic">Highlight the most important events on the platform's landing page.</p>
+            <div className="flex items-center gap-3 mb-1">
+              <div className="p-2 bg-accent rounded-xl">
+                <Star className="h-6 w-6 text-white fill-white" />
+              </div>
+              <h1 className="text-3xl font-bold font-headline tracking-tight text-primary">Featured Events</h1>
+            </div>
+            <p className="text-muted-foreground text-sm">Organize and prioritize the main attractions on your front page.</p>
           </div>
-          <Button className="bg-accent hover:bg-accent/90 text-white font-bold gap-2">
-            <Plus className="h-4 w-4" /> Feature New Event
+          <Button className="bg-primary hover:bg-primary/90 text-white font-bold h-11 px-6 shadow-lg shadow-primary/20">
+            <Plus className="h-4 w-4 mr-2" /> Feature New Event
           </Button>
         </div>
 
         <div className="grid gap-4 md:grid-cols-3">
-          <Card className="border-none shadow-sm bg-primary text-white">
+          <Card className="border-none shadow-sm bg-gradient-to-br from-primary to-blue-800 text-white">
             <CardContent className="pt-6">
-              <div className="flex items-center justify-between mb-2">
-                <div className="text-sm font-medium opacity-80">Active Featured</div>
-                <LayoutGrid className="h-4 w-4 text-accent" />
+              <div className="flex items-center justify-between mb-4">
+                <div className="text-sm font-medium opacity-80">Active Featured Slots</div>
+                <LayoutGrid className="h-5 w-5 text-accent" />
               </div>
-              <div className="text-2xl font-bold">{featuredEvents.length} / 6 Slots</div>
-              <p className="text-[10px] mt-2 opacity-60">Maximized visibility for these events.</p>
+              <div className="text-3xl font-bold">{featuredEvents.length} / 6</div>
+              <p className="text-xs mt-2 opacity-60">Optimized for maximum conversion.</p>
             </CardContent>
           </Card>
           <Card className="border-none shadow-sm bg-white">
             <CardContent className="pt-6">
-              <div className="flex items-center justify-between mb-2">
-                <div className="text-sm font-medium text-muted-foreground">Click-Through Rate</div>
-                <Sparkles className="h-4 w-4 text-blue-500" />
+              <div className="flex items-center justify-between mb-4">
+                <div className="text-sm font-medium text-muted-foreground">Global CTR</div>
+                <Sparkles className="h-5 w-5 text-accent" />
               </div>
-              <div className="text-2xl font-bold">12.4%</div>
-              <p className="text-[10px] mt-2 text-emerald-600 font-bold">+2.1% from last week</p>
+              <div className="text-3xl font-bold text-slate-900">12.4%</div>
+              <p className="text-xs mt-2 text-emerald-600 font-bold flex items-center gap-1">
+                <ArrowUp className="h-3 w-3" /> 2.1% boost
+              </p>
             </CardContent>
           </Card>
           <Card className="border-none shadow-sm bg-white">
             <CardContent className="pt-6">
-              <div className="flex items-center justify-between mb-2">
-                <div className="text-sm font-medium text-muted-foreground">Avg. Boost</div>
-                <Info className="h-4 w-4 text-primary" />
+              <div className="flex items-center justify-between mb-4">
+                <div className="text-sm font-medium text-muted-foreground">Total Impressions</div>
+                <Info className="h-5 w-5 text-primary" />
               </div>
-              <div className="text-2xl font-bold">4.5x</div>
-              <p className="text-[10px] mt-2 text-muted-foreground italic">Sales multiplier for featured items.</p>
+              <div className="text-3xl font-bold text-slate-900">301k</div>
+              <p className="text-xs mt-2 text-muted-foreground italic">Past 24 hours</p>
             </CardContent>
           </Card>
         </div>
 
-        <Card className="border-none shadow-sm bg-white overflow-hidden">
-          <CardHeader className="border-b bg-slate-50/50">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <div>
-                <CardTitle className="text-lg">Display Order</CardTitle>
-                <CardDescription>Drag and drop or use arrows to manage priority on the homepage.</CardDescription>
-              </div>
-              <div className="relative w-full md:w-64">
-                <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                <Input placeholder="Search featured list..." className="pl-8 h-9" />
-              </div>
+        <div className="space-y-4">
+          <div className="flex items-center justify-between px-2">
+            <h3 className="text-lg font-bold text-slate-900">Display Priority</h3>
+            <div className="relative w-64">
+              <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+              <Input placeholder="Filter list..." className="pl-8 h-9 text-sm" />
             </div>
-          </CardHeader>
-          <CardContent className="p-0">
+          </div>
+
+          <div className="flex flex-col gap-3">
             {featuredEvents.length > 0 ? (
-              <Table>
-                <TableHeader className="bg-slate-50/50">
-                  <TableRow>
-                    <TableHead className="w-[80px] text-center">Order</TableHead>
-                    <TableHead className="w-[350px]">Event Details</TableHead>
-                    <TableHead>Organizer</TableHead>
-                    <TableHead>Event Date</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {featuredEvents.map((event, index) => (
-                    <TableRow key={event.id} className="group hover:bg-slate-50/50 transition-colors">
-                      <TableCell className="text-center font-bold text-primary">
-                        <div className="flex flex-col items-center gap-1">
-                          <Button 
-                            variant="ghost" 
-                            size="icon" 
-                            className="h-6 w-6" 
-                            onClick={() => handleMoveUp(index)}
-                            disabled={index === 0}
-                          >
-                            <ArrowUp className="h-3 w-3" />
-                          </Button>
-                          <span className="text-lg">{index + 1}</span>
-                          <Button 
-                            variant="ghost" 
-                            size="icon" 
-                            className="h-6 w-6" 
-                            onClick={() => handleMoveDown(index)}
-                            disabled={index === featuredEvents.length - 1}
-                          >
-                            <ArrowDown className="h-3 w-3" />
-                          </Button>
+              featuredEvents.map((event, index) => (
+                <div 
+                  key={event.id}
+                  className={cn(
+                    "group relative flex items-center gap-6 p-4 bg-white rounded-2xl border border-slate-100 shadow-sm transition-all hover:shadow-md hover:border-accent/20",
+                    index === 0 && "border-l-4 border-l-accent"
+                  )}
+                >
+                  <div className="flex flex-col items-center gap-1 text-slate-400">
+                    <Button 
+                      variant="ghost" 
+                      size="icon" 
+                      className="h-8 w-8 hover:bg-slate-100 hover:text-primary" 
+                      onClick={() => handleMoveUp(index)}
+                      disabled={index === 0}
+                    >
+                      <ArrowUp className="h-4 w-4" />
+                    </Button>
+                    <span className="text-sm font-bold text-slate-900">{index + 1}</span>
+                    <Button 
+                      variant="ghost" 
+                      size="icon" 
+                      className="h-8 w-8 hover:bg-slate-100 hover:text-primary" 
+                      onClick={() => handleMoveDown(index)}
+                      disabled={index === featuredEvents.length - 1}
+                    >
+                      <ArrowDown className="h-4 w-4" />
+                    </Button>
+                  </div>
+
+                  <div className="relative h-24 w-40 rounded-xl overflow-hidden flex-shrink-0 bg-slate-100 border border-slate-200">
+                    <Image 
+                      src={event.image} 
+                      alt={event.name} 
+                      fill 
+                      className="object-cover"
+                    />
+                    {index === 0 && (
+                      <div className="absolute top-2 left-2">
+                        <Badge className="bg-accent text-white border-none shadow-sm text-[10px] h-5">TOP PICK</Badge>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-start justify-between">
+                      <div>
+                        <h4 className="font-bold text-slate-900 text-lg truncate">{event.name}</h4>
+                        <p className="text-sm text-muted-foreground flex items-center gap-2">
+                          <span className="font-medium text-primary">{event.organizer}</span>
+                          <span className="text-slate-300">•</span>
+                          <span>{event.date}</span>
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-6 pr-4">
+                        <div className="text-right hidden sm:block">
+                          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Impressions</p>
+                          <p className="font-bold text-slate-900">{event.impressions}</p>
                         </div>
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex items-center gap-4">
-                          <div className="relative h-16 w-24 rounded-lg overflow-hidden flex-shrink-0 bg-slate-100 border">
-                            <Image 
-                              src={event.image} 
-                              alt={event.name} 
-                              fill 
-                              className="object-cover"
-                            />
-                            <div className="absolute top-1 right-1">
-                              <Badge className="bg-accent h-4 w-4 p-0 flex items-center justify-center rounded-full">
-                                <Star className="h-2 w-2 fill-white" />
-                              </Badge>
-                            </div>
-                          </div>
-                          <div className="flex flex-col">
-                            <span className="font-bold text-slate-900">{event.name}</span>
-                            <span className="text-xs text-muted-foreground italic">ID: {event.id}</span>
-                          </div>
+                        <div className="text-right hidden sm:block">
+                          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">CTR</p>
+                          <p className="font-bold text-emerald-600">{event.ctr}</p>
                         </div>
-                      </TableCell>
-                      <TableCell>
-                        <span className="text-sm font-medium">{event.organizer}</span>
-                      </TableCell>
-                      <TableCell>
-                        <span className="text-sm text-slate-600">{event.date}</span>
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <div className="flex justify-end gap-2">
-                          <Button variant="ghost" size="icon" asChild title="View Details">
-                            <Link href={`/events/${event.id}`}>
-                              <Eye className="h-4 w-4 text-slate-400" />
-                            </Link>
-                          </Button>
-                          <Button variant="ghost" size="icon" title="Edit Priority/Settings">
-                            <Settings2 className="h-4 w-4 text-blue-500" />
-                          </Button>
-                          <Button 
-                            variant="ghost" 
-                            size="icon" 
-                            title="Remove from Featured"
-                            onClick={() => handleRemove(event.id, event.name)}
-                          >
-                            <Trash2 className="h-4 w-4 text-rose-500" />
-                          </Button>
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            ) : (
-              <div className="flex flex-col items-center justify-center py-24 text-center">
-                <div className="h-16 w-16 bg-slate-100 rounded-full flex items-center justify-center mb-4">
-                  <Star className="h-8 w-8 text-slate-300" />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2 pr-2">
+                    <Button variant="ghost" size="icon" asChild title="View Details" className="h-10 w-10 text-slate-400 hover:text-primary hover:bg-slate-50">
+                      <Link href={`/events/${event.id}`}>
+                        <Eye className="h-5 w-5" />
+                      </Link>
+                    </Button>
+                    <Button variant="ghost" size="icon" title="Edit Settings" className="h-10 w-10 text-slate-400 hover:text-blue-600 hover:bg-blue-50">
+                      <Settings2 className="h-5 w-5" />
+                    </Button>
+                    <Button 
+                      variant="ghost" 
+                      size="icon" 
+                      title="Remove from Featured"
+                      className="h-10 w-10 text-slate-400 hover:text-rose-600 hover:bg-rose-50"
+                      onClick={() => handleRemove(event.id, event.name)}
+                    >
+                      <Trash2 className="h-5 w-5" />
+                    </Button>
+                  </div>
                 </div>
-                <h3 className="text-lg font-bold">No featured events</h3>
-                <p className="text-sm text-muted-foreground max-w-xs">
-                  Your homepage looks a bit empty. Feature some events to attract more customers.
+              ))
+            ) : (
+              <div className="flex flex-col items-center justify-center py-24 text-center bg-slate-50 border-2 border-dashed rounded-3xl">
+                <div className="h-16 w-16 bg-white rounded-2xl shadow-sm flex items-center justify-center mb-4">
+                  <Star className="h-8 w-8 text-slate-200" />
+                </div>
+                <h3 className="text-lg font-bold text-slate-900">No Featured Highlights</h3>
+                <p className="text-sm text-muted-foreground max-w-xs mt-2">
+                  Highlight your best events to boost sales and platform visibility.
                 </p>
                 <Button className="mt-6 bg-primary font-bold">
-                  Feature Your First Event
+                  Start Featuring Events
                 </Button>
               </div>
             )}
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       </div>
     </DashboardShell>
   )
