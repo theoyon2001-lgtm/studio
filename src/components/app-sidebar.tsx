@@ -141,6 +141,8 @@ const items = [
       { title: "VAT percentage  Service charge total amount  Multi-currency support", url: "/settings/api" },
       { title: "Improve search engine visibility:  Meta title  Meta description  Sitemap  Open Graph tags", url: "/settings/seo" },
       { title: "Temporarily disable public access while allowing admin access.", url: "/settings/maintenance" },
+      { title: "API Keys", url: "/settings/api-keys" },
+      { title: "Backup System", url: "/settings/backup" },
     ],
   },
 ]
