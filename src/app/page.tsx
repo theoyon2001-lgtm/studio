@@ -73,7 +73,8 @@ export default function Dashboard() {
       icon: DollarSign,
       trend: "up",
       color: "text-blue-600",
-      bg: "bg-blue-50"
+      bg: "bg-blue-50",
+      accent: "from-blue-500/20 to-transparent"
     },
     {
       title: "Active Events",
@@ -82,7 +83,8 @@ export default function Dashboard() {
       icon: Calendar,
       trend: "up",
       color: "text-orange-600",
-      bg: "bg-orange-50"
+      bg: "bg-orange-50",
+      accent: "from-orange-500/20 to-transparent"
     },
     {
       title: "Today's Sales",
@@ -91,7 +93,8 @@ export default function Dashboard() {
       icon: Ticket,
       trend: "up",
       color: "text-emerald-600",
-      bg: "bg-emerald-50"
+      bg: "bg-emerald-50",
+      accent: "from-emerald-500/20 to-transparent"
     },
     {
       title: "System Load",
@@ -99,16 +102,22 @@ export default function Dashboard() {
       description: "Normal operations",
       icon: Activity,
       trend: "stable",
-      color: "text-primary",
-      bg: "bg-blue-50"
+      color: "text-indigo-600",
+      bg: "bg-indigo-50",
+      accent: "from-indigo-500/20 to-transparent"
     }
   ]
 
   return (
     <DashboardShell>
-      <div className="flex flex-col gap-8 max-w-7xl mx-auto">
+      <div className="flex flex-col gap-8 max-w-7xl mx-auto relative overflow-hidden">
+        {/* Decorative Colorful Shapes */}
+        <div className="absolute -top-24 -right-24 w-96 h-96 bg-primary/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute top-1/2 -left-48 w-[500px] h-[500px] bg-accent/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -bottom-24 right-1/4 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
+
         {/* Header Section */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
               <h1 className="text-3xl font-extrabold font-headline tracking-tight text-primary">{greeting}, Super Admin</h1>
@@ -119,26 +128,27 @@ export default function Dashboard() {
             <p className="text-muted-foreground">Platform integrity is optimal. Here's a snapshot of today's performance.</p>
           </div>
           <div className="flex items-center gap-2">
-            <Button variant="outline" className="gap-2 border-slate-200">
-              <Download className="h-4 w-4" /> Export Data
+            <Button variant="outline" className="gap-2 border-slate-200 bg-white/50 backdrop-blur-sm">
+              <Download className="h-4 w-4 text-blue-500" /> Export Data
             </Button>
             <Button className="bg-primary hover:bg-primary/90 gap-2 shadow-lg shadow-primary/20">
-              <Zap className="h-4 w-4 fill-white" /> Rapid Actions
+              <Zap className="h-4 w-4 fill-white text-accent" /> Rapid Actions
             </Button>
           </div>
         </div>
 
         {/* Stats Grid */}
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4 relative z-10">
           {stats.map((stat) => (
-            <Card key={stat.title} className="overflow-hidden border-none shadow-sm transition-all hover:shadow-md">
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <Card key={stat.title} className="overflow-hidden border-none shadow-sm transition-all hover:shadow-md group relative">
+              <div className={`absolute inset-0 bg-gradient-to-br ${stat.accent} opacity-50 group-hover:opacity-100 transition-opacity`} />
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 relative z-10">
                 <CardTitle className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{stat.title}</CardTitle>
-                <div className={`${stat.bg} ${stat.color} p-2 rounded-lg`}>
+                <div className={`${stat.bg} ${stat.color} p-2 rounded-lg shadow-sm`}>
                   <stat.icon className="h-4 w-4" />
                 </div>
               </CardHeader>
-              <CardContent>
+              <CardContent className="relative z-10">
                 <div className="text-2xl font-bold">{stat.value}</div>
                 <div className="flex items-center mt-1">
                   {stat.trend === "up" ? (
@@ -156,8 +166,8 @@ export default function Dashboard() {
         </div>
 
         {/* Main Analytics Section */}
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-7">
-          <Card className="lg:col-span-4 border-none shadow-sm overflow-hidden bg-white">
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-7 relative z-10">
+          <Card className="lg:col-span-4 border-none shadow-sm overflow-hidden bg-white/80 backdrop-blur-sm">
             <CardHeader className="bg-slate-50/50 border-b">
               <div className="flex items-center justify-between">
                 <div>
@@ -165,7 +175,7 @@ export default function Dashboard() {
                   <CardDescription>Monthly ticket volume and earnings trends.</CardDescription>
                 </div>
                 <div className="flex gap-1">
-                  <Button variant="ghost" size="sm" className="h-8 text-xs font-bold text-primary">6M</Button>
+                  <Button variant="ghost" size="sm" className="h-8 text-xs font-bold text-primary bg-primary/5">6M</Button>
                   <Button variant="ghost" size="sm" className="h-8 text-xs">1Y</Button>
                 </div>
               </div>
@@ -176,7 +186,7 @@ export default function Dashboard() {
                   <AreaChart data={revenueData}>
                     <defs>
                       <linearGradient id="colorRevenue" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.1}/>
+                        <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.15}/>
                         <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0}/>
                       </linearGradient>
                     </defs>
@@ -196,7 +206,7 @@ export default function Dashboard() {
                       tickFormatter={(v) => `$${v/1000}k`}
                     />
                     <Tooltip 
-                      contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
+                      contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 8px 30px rgba(0,0,0,0.12)', backdropBlur: '8px' }}
                     />
                     <Area 
                       type="monotone" 
@@ -212,7 +222,7 @@ export default function Dashboard() {
             </CardContent>
           </Card>
 
-          <Card className="lg:col-span-3 border-none shadow-sm bg-white overflow-hidden">
+          <Card className="lg:col-span-3 border-none shadow-sm bg-white/80 backdrop-blur-sm overflow-hidden">
             <CardHeader className="bg-slate-50/50 border-b">
               <CardTitle className="text-lg">Sales by Category</CardTitle>
               <CardDescription>Distribution of revenue across event types.</CardDescription>
@@ -242,7 +252,7 @@ export default function Dashboard() {
                 {categoryData.map((item) => (
                   <div key={item.name} className="flex items-center justify-between text-sm">
                     <div className="flex items-center gap-2">
-                      <div className="h-2 w-2 rounded-full" style={{ backgroundColor: item.color }} />
+                      <div className="h-2.5 w-2.5 rounded-full shadow-sm" style={{ backgroundColor: item.color }} />
                       <span className="text-slate-600 font-medium">{item.name}</span>
                     </div>
                     <span className="font-bold text-slate-900">{item.value}%</span>
@@ -254,14 +264,14 @@ export default function Dashboard() {
         </div>
 
         {/* Secondary Grid: Activity & Top Events */}
-        <div className="grid gap-6 lg:grid-cols-5 mb-10">
-          <Card className="lg:col-span-3 border-none shadow-sm">
+        <div className="grid gap-6 lg:grid-cols-5 mb-10 relative z-10">
+          <Card className="lg:col-span-3 border-none shadow-sm bg-white/80 backdrop-blur-sm">
             <CardHeader className="flex flex-row items-center justify-between">
               <div>
                 <CardTitle className="text-lg">Recent Activity</CardTitle>
                 <CardDescription>Latest platform-wide operations and transactions.</CardDescription>
               </div>
-              <Button variant="ghost" size="sm" className="text-primary font-bold">View Audit Logs</Button>
+              <Button variant="ghost" size="sm" className="text-primary font-bold hover:bg-primary/5">View Audit Logs</Button>
             </CardHeader>
             <CardContent>
               <div className="space-y-6">
@@ -271,8 +281,8 @@ export default function Dashboard() {
                   { user: "Michael Ross", action: "refund requested ($450)", event: "Tech Summit", time: "1h ago", initials: "MR", color: "bg-rose-100 text-rose-600" },
                   { user: "System", action: "automatically approved event", event: "Local Meetup #4", time: "2h ago", initials: "SY", color: "bg-emerald-100 text-emerald-600" },
                 ].map((item, i) => (
-                  <div key={i} className="flex items-center gap-4">
-                    <Avatar className={`h-9 w-9 ${item.color}`}>
+                  <div key={i} className="flex items-center gap-4 group cursor-pointer p-2 rounded-xl hover:bg-slate-50 transition-colors">
+                    <Avatar className={`h-10 w-10 ${item.color} shadow-sm border border-white`}>
                       <AvatarFallback className="font-bold text-xs">{item.initials}</AvatarFallback>
                     </Avatar>
                     <div className="flex-1 space-y-0.5">
@@ -281,10 +291,10 @@ export default function Dashboard() {
                         <span className="text-slate-500 mx-1">{item.action}</span>
                       </p>
                       <p className="text-xs text-muted-foreground flex items-center gap-1">
-                        <Calendar className="h-3 w-3" /> {item.event} • {item.time}
+                        <Calendar className="h-3 w-3 text-primary" /> {item.event} • {item.time}
                       </p>
                     </div>
-                    <Button variant="ghost" size="icon" className="h-8 w-8">
+                    <Button variant="ghost" size="icon" className="h-8 w-8 opacity-0 group-hover:opacity-100 transition-opacity">
                       <MoreVertical className="h-4 w-4 text-slate-400" />
                     </Button>
                   </div>
@@ -293,30 +303,35 @@ export default function Dashboard() {
             </CardContent>
           </Card>
 
-          <Card className="lg:col-span-2 border-none shadow-sm bg-primary text-white">
-            <CardHeader>
+          <Card className="lg:col-span-2 border-none shadow-sm bg-primary text-white overflow-hidden group">
+            <div className="absolute -top-12 -right-12 w-48 h-48 bg-accent/20 rounded-full blur-2xl group-hover:bg-accent/30 transition-colors" />
+            <CardHeader className="relative z-10">
               <div className="flex items-center gap-2 mb-1">
                 <Sparkles className="h-5 w-5 text-accent fill-accent" />
                 <CardTitle className="text-lg">Intelligence Insights</CardTitle>
               </div>
               <CardDescription className="text-blue-100/70">Synthesized strategy based on live data.</CardDescription>
             </CardHeader>
-            <CardContent className="space-y-6">
-              <div className="bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/10">
-                <h4 className="text-xs font-bold uppercase tracking-widest text-accent mb-2">High Potential</h4>
+            <CardContent className="space-y-6 relative z-10">
+              <div className="bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/10 hover:bg-white/15 transition-colors">
+                <h4 className="text-xs font-bold uppercase tracking-widest text-accent mb-2 flex items-center gap-2">
+                  <TrendingUp className="h-3 w-3" /> High Potential
+                </h4>
                 <p className="text-sm leading-relaxed">
-                  "Tomorrowland 2024" is trending at <span className="font-bold text-accent">98% velocity</span>. Consider opening additional waitlist slots or releasing the final tier of tickets early.
+                  "Tomorrowland 2024" is trending at <span className="font-bold text-accent">98% velocity</span>. Consider opening additional waitlist slots.
                 </p>
               </div>
-              <div className="bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/10">
-                <h4 className="text-xs font-bold uppercase tracking-widest text-blue-300 mb-2">Revenue Optimization</h4>
+              <div className="bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/10 hover:bg-white/15 transition-colors">
+                <h4 className="text-xs font-bold uppercase tracking-widest text-blue-300 mb-2 flex items-center gap-2">
+                  <Zap className="h-3 w-3" /> Revenue Optimization
+                </h4>
                 <p className="text-sm leading-relaxed italic">
-                  Marketing conversion for "Tech Summit" peaked during the morning session. Automated retargeting for the 'New Leads' segment is recommended.
+                  Marketing conversion for "Tech Summit" peaked. Automated retargeting for the 'New Leads' segment is recommended.
                 </p>
               </div>
             </CardContent>
-            <CardFooter>
-              <Button variant="secondary" className="w-full font-bold">
+            <CardFooter className="relative z-10">
+              <Button variant="secondary" className="w-full font-bold h-11 bg-white hover:bg-white/90 text-primary shadow-lg shadow-black/10">
                 Run Strategic Audit
               </Button>
             </CardFooter>

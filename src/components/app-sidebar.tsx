@@ -45,6 +45,7 @@ const items = [
     title: "Dashboard",
     url: "/",
     icon: LayoutDashboard,
+    iconColor: "text-indigo-500",
     items: [
       { title: "Platform Overview", url: "/" },
       { title: "Manager Dashboard", url: "/manager" },
@@ -56,6 +57,7 @@ const items = [
     title: "User Management",
     url: "/users",
     icon: Users,
+    iconColor: "text-blue-500",
     items: [
       { title: "All Users", url: "/users" },
       { title: "Company manager", url: "/users/managers" },
@@ -67,6 +69,7 @@ const items = [
     title: "Event Control",
     url: "/events",
     icon: Ticket,
+    iconColor: "text-amber-500",
     items: [
       { title: "All Events", url: "/events" },
       { title: "Approve/Reject", url: "/events/approval" },
@@ -79,6 +82,7 @@ const items = [
     title: "Customer Database",
     url: "/customers",
     icon: Database,
+    iconColor: "text-green-500",
     items: [
       { title: "All Customers", url: "/customers" },
       { title: "Segmentation", url: "/customers/segments" },
@@ -91,6 +95,7 @@ const items = [
     title: "Finance & Commission",
     url: "/finance",
     icon: CircleDollarSign,
+    iconColor: "text-emerald-500",
     items: [
       { title: "Commission Settings", url: "/finance/settings" },
       { title: "Platform Earnings", url: "/finance/earnings" },
@@ -104,6 +109,7 @@ const items = [
     title: "Analytics & Reports",
     url: "/analytics",
     icon: BarChart3,
+    iconColor: "text-purple-500",
     items: [
       { title: "Sales Reports", url: "/analytics" },
       { title: "Revenue Analytics", url: "/analytics/revenue" },
@@ -115,6 +121,7 @@ const items = [
     title: "Marketing",
     url: "/marketing",
     icon: Megaphone,
+    iconColor: "text-pink-500",
     items: [
       { title: "Promo Codes", url: "/marketing/promo-codes" },
       { title: "Campaign Manager", url: "/marketing" },
@@ -126,6 +133,7 @@ const items = [
     title: "Security & Risk",
     url: "/security",
     icon: ShieldAlert,
+    iconColor: "text-rose-500",
     items: [
       { title: "Fraud Logs", url: "/security" },
       { title: "Suspicious Activity Monitor", url: "/security/logs" },
@@ -138,6 +146,7 @@ const items = [
     title: "System Settings",
     url: "/settings",
     icon: Settings,
+    iconColor: "text-slate-400",
     items: [
       { title: "Payment Gateway", url: "/settings/tax" },
       { title: "Tax and currency", url: "/settings/api" },
@@ -171,7 +180,7 @@ export function AppSidebar() {
                 <SidebarMenuItem>
                   <CollapsibleTrigger asChild>
                     <SidebarMenuButton tooltip={item.title} isActive={pathname === item.url || (item.items?.some(sub => pathname === sub.url))}>
-                      <item.icon />
+                      <item.icon className={item.iconColor} />
                       <span>{item.title}</span>
                       <ChevronRight className="ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90" />
                     </SidebarMenuButton>
@@ -199,13 +208,13 @@ export function AppSidebar() {
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton>
-              <UserCircle />
+              <UserCircle className="text-blue-400" />
               <span>Admin Profile</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
           <SidebarMenuItem>
             <SidebarMenuButton className="text-red-400 hover:text-red-300">
-              <LogOut />
+              <LogOut className="text-red-500" />
               <span>Sign Out</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
