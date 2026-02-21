@@ -48,7 +48,6 @@ const items = [
     iconColor: "text-indigo-500",
     items: [
       { title: "Platform Overview", url: "/" },
-      { title: "Manager Dashboard", url: "/manager" },
       { title: "Today's Sales", url: "/dashboard/sales" },
       { title: "System Alerts", url: "/dashboard/alerts" },
     ],
