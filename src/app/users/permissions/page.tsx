@@ -12,6 +12,14 @@ import { Badge } from "@/components/ui/badge"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useToast } from "@/hooks/use-toast"
 import { 
+  Table, 
+  TableBody, 
+  TableCell, 
+  TableHead, 
+  TableHeader, 
+  TableRow 
+} from "@/components/ui/table"
+import { 
   ShieldCheck, 
   Plus, 
   Lock, 
@@ -256,7 +264,7 @@ export default function EnterpriseRBACPage() {
       <div className="flex flex-col gap-6 max-w-7xl mx-auto">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold font-headline tracking-tight text-primary">Role & Permission</h1>
+            <h1 className="text-3xl font-bold font-headline tracking-tight text-primary">Role &amp; Permission</h1>
             <p className="text-muted-foreground">Enterprise-level Role Based Access Control (RBAC) for TicketFlow clusters.</p>
           </div>
           <div className="flex gap-2">
