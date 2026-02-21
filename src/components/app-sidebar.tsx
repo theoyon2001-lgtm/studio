@@ -133,7 +133,7 @@ const items = [
     icon: ShieldAlert,
     items: [
       { title: "Fraud Logs", url: "/security" },
-      { title: "IP Logs", url: "/security/ip-logs" },
+      { title: "Track: Login IP Device usage Location data", url: "/security/ip-logs" },
       { title: "Audit Logs", url: "/security/audit" },
       { title: "Bot Protection", url: "/security/bot" },
     ],
