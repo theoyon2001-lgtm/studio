@@ -3,7 +3,6 @@
 
 import { DashboardShell } from "@/components/dashboard-shell"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card"
-import { Avatar, AvatarFallback, AvatarImage } from "@/avatar"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -18,14 +17,39 @@ import {
   LogOut,
   Camera,
   CheckCircle2,
-  Save
+  Save,
+  KeyRound
 } from "lucide-react"
-import { useState } from "react"
+import { useState, useRef } from "react"
 import { useToast } from "@/hooks/use-toast"
 
 export default function AdminProfilePage() {
   const { toast } = useToast()
   const [loading, setLoading] = useState(false)
+  const [profileImage, setProfileImage] = useState("https://picsum.photos/seed/admin/200/200")
+  const fileInputRef = useRef<HTMLInputElement>(null)
+
+  const [passwordForm, setPasswordForm] = useState({
+    current: "",
+    new: "",
+    confirm: ""
+  })
+
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (file) {
+      const reader = new FileReader()
+      reader.onloadend = () => {
+        setProfileImage(reader.result as string)
+        toast({
+          title: "Picture Updated",
+          description: "Your profile picture has been changed locally.",
+          className: "bg-blue-50 border-blue-200 text-blue-900",
+        })
+      }
+      reader.readAsDataURL(file)
+    }
+  }
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault()
@@ -35,6 +59,28 @@ export default function AdminProfilePage() {
       toast({
         title: "Profile Updated",
         description: "Your administrative profile has been successfully saved.",
+        className: "bg-emerald-50 border-emerald-200 text-emerald-900",
+      })
+    }, 1000)
+  }
+
+  const handleChangePassword = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (passwordForm.new !== passwordForm.confirm) {
+      toast({
+        variant: "destructive",
+        title: "Mismatch",
+        description: "New password and confirmation do not match.",
+      })
+      return
+    }
+    setLoading(true)
+    setTimeout(() => {
+      setLoading(false)
+      setPasswordForm({ current: "", new: "", confirm: "" })
+      toast({
+        title: "Password Changed",
+        description: "Your account password has been updated securely.",
         className: "bg-emerald-50 border-emerald-200 text-emerald-900",
       })
     }, 1000)
@@ -60,12 +106,24 @@ export default function AdminProfilePage() {
                 <div className="relative group">
                   <div className="h-24 w-24 rounded-full overflow-hidden border-4 border-white shadow-xl bg-slate-100 flex items-center justify-center">
                     <img 
-                      src="https://picsum.photos/seed/admin/200/200" 
+                      src={profileImage} 
                       alt="Admin Avatar"
-                      className="h-full w-full object-cover"
+                      className="h-full w-full object-cover transition-transform group-hover:scale-110 duration-500"
                     />
                   </div>
-                  <Button variant="secondary" size="icon" className="absolute bottom-0 right-0 h-8 w-8 rounded-full shadow-lg border-2 border-white opacity-0 group-hover:opacity-100 transition-opacity">
+                  <input 
+                    type="file" 
+                    className="hidden" 
+                    ref={fileInputRef} 
+                    accept="image/*"
+                    onChange={handleImageChange}
+                  />
+                  <Button 
+                    variant="secondary" 
+                    size="icon" 
+                    className="absolute bottom-0 right-0 h-8 w-8 rounded-full shadow-lg border-2 border-white opacity-0 group-hover:opacity-100 transition-opacity"
+                    onClick={() => fileInputRef.current?.click()}
+                  >
                     <Camera className="h-4 w-4" />
                   </Button>
                 </div>
@@ -139,6 +197,57 @@ export default function AdminProfilePage() {
                   <div className="pt-4 flex justify-end">
                     <Button type="submit" disabled={loading} className="gap-2 px-8 bg-primary">
                       {loading ? "Saving..." : <><Save className="h-4 w-4" /> Save Changes</>}
+                    </Button>
+                  </div>
+                </form>
+              </CardContent>
+            </Card>
+
+            <Card className="border-none shadow-sm bg-white">
+              <CardHeader className="border-b bg-slate-50/50">
+                <div className="flex items-center gap-2">
+                  <KeyRound className="h-5 w-5 text-primary" />
+                  <CardTitle className="text-lg">Change Password</CardTitle>
+                </div>
+                <CardDescription>Secure your account by updating your password regularly.</CardDescription>
+              </CardHeader>
+              <CardContent className="pt-6">
+                <form onSubmit={handleChangePassword} className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="currentPass">Current Password</Label>
+                    <Input 
+                      id="currentPass" 
+                      type="password" 
+                      value={passwordForm.current}
+                      onChange={(e) => setPasswordForm({...passwordForm, current: e.target.value})}
+                      required 
+                    />
+                  </div>
+                  <div className="grid gap-4 md:grid-cols-2">
+                    <div className="space-y-2">
+                      <Label htmlFor="newPass">New Password</Label>
+                      <Input 
+                        id="newPass" 
+                        type="password" 
+                        value={passwordForm.new}
+                        onChange={(e) => setPasswordForm({...passwordForm, new: e.target.value})}
+                        required 
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="confirmPass">Confirm New Password</Label>
+                      <Input 
+                        id="confirmPass" 
+                        type="password" 
+                        value={passwordForm.confirm}
+                        onChange={(e) => setPasswordForm({...passwordForm, confirm: e.target.value})}
+                        required 
+                      />
+                    </div>
+                  </div>
+                  <div className="pt-4 flex justify-end">
+                    <Button type="submit" disabled={loading} variant="outline" className="gap-2 px-8">
+                      {loading ? "Updating..." : "Update Password"}
                     </Button>
                   </div>
                 </form>
