@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -140,7 +141,7 @@ const items = [
       { title: "Payment Gateway", url: "/settings/tax" },
       { title: "Tax and currency", url: "/settings/api" },
       { title: "SEO", url: "/settings/seo" },
-      { title: "Temporarily disable public access while allowing admin access.", url: "/settings/maintenance" },
+      { title: "Maintenance Mode", url: "/settings/maintenance" },
       { title: "Manage third-party integrations:  SMS API  Email API  Payment API", url: "/settings/api-keys" },
       { title: "Backup Database", url: "/settings/backup" },
     ],
