@@ -35,17 +35,10 @@ import {
   AlertTriangle,
   History,
   MoreVertical,
-  Layers
+  Layers,
+  Loader2
 } from "lucide-react"
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog"
+import Link from "next/link"
 import {
   Select,
   SelectContent,
@@ -53,7 +46,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Checkbox } from "@/components/ui/checkbox"
 
@@ -165,8 +157,6 @@ const INITIAL_ROLES: Role[] = [
   }
 ]
 
-// --- Component ---
-
 export default function EnterpriseRBACPage() {
   const { toast } = useToast()
   const [roles, setRoles] = useState<Role[]>(INITIAL_ROLES)
@@ -179,8 +169,6 @@ export default function EnterpriseRBACPage() {
   const filteredRoles = roles.filter(r => 
     r.name.toLowerCase().includes(searchTerm.toLowerCase())
   )
-
-  // --- Handlers ---
 
   const handleToggleAction = (moduleId: string, permId: string, action: ActionType) => {
     if (activeRole.type === "system" && activeRole.id === "r-super-admin") return
@@ -263,12 +251,9 @@ export default function EnterpriseRBACPage() {
     toast({ description: "Role removed from system." })
   }
 
-  // --- UI Components ---
-
   return (
     <DashboardShell>
       <div className="flex flex-col gap-6 max-w-7xl mx-auto">
-        {/* Header */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <h1 className="text-3xl font-bold font-headline tracking-tight text-primary">Role & Permission</h1>
@@ -278,13 +263,14 @@ export default function EnterpriseRBACPage() {
             <Button variant="outline" className="gap-2" onClick={handleDuplicate}>
               <Copy className="h-4 w-4" /> Duplicate
             </Button>
-            <Button className="bg-accent hover:bg-accent/90 text-white font-bold h-11 px-6 shadow-lg shadow-accent/20">
-              <Plus className="h-4 w-4 mr-2" /> Create Custom Role
+            <Button asChild className="bg-accent hover:bg-accent/90 text-white font-bold h-11 px-6 shadow-lg shadow-accent/20">
+              <Link href="/users/permissions/create">
+                <Plus className="h-4 w-4 mr-2" /> Create Custom Role
+              </Link>
             </Button>
           </div>
         </div>
 
-        {/* Stats Row */}
         <div className="grid gap-4 md:grid-cols-4">
           <Card className="border-none shadow-sm bg-white">
             <CardContent className="pt-6">
@@ -304,7 +290,7 @@ export default function EnterpriseRBACPage() {
             <CardContent className="pt-6">
               <div className="text-xs font-bold text-blue-100 uppercase tracking-wider mb-1">Permission Coverage</div>
               <div className="text-2xl font-bold">100%</div>
-              <p className="text-[10px] text-blue-200 mt-1">All API endpoints protected</p>
+              <p className="text-[10px] text-blue-200 mt-1 font-medium">All API endpoints protected</p>
             </CardContent>
           </Card>
           <Card className="border-none shadow-sm bg-white border-l-4 border-l-rose-500">
@@ -333,7 +319,6 @@ export default function EnterpriseRBACPage() {
 
           <TabsContent value="management" className="mt-6">
             <div className="grid gap-6 lg:grid-cols-4">
-              {/* Sidebar Role List */}
               <div className="lg:col-span-1 space-y-4">
                 <Card className="border-none shadow-sm overflow-hidden bg-white">
                   <CardHeader className="bg-slate-50/50 border-b p-4">
@@ -372,7 +357,6 @@ export default function EnterpriseRBACPage() {
                 </Card>
               </div>
 
-              {/* Main Permission Matrix */}
               <div className="lg:col-span-3 space-y-6">
                 <Card className="border-none shadow-lg bg-white overflow-hidden">
                   <CardHeader className="border-b bg-slate-50/50 flex flex-row items-center justify-between py-4">
