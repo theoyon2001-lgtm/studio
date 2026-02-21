@@ -139,7 +139,7 @@ const items = [
     icon: Settings,
     items: [
       { title: "Payment Gateway", url: "/settings/tax" },
-      { title: "Tax Calculator", url: "/settings/api" },
+      { title: "VAT percentage  Service charge total amount  Multi-currency support", url: "/settings/api" },
       { title: "SEO Settings", url: "/settings/seo" },
       { title: "Maintenance Mode", url: "/settings/maintenance" },
     ],
