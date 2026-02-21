@@ -56,7 +56,7 @@ const items = [
     icon: Users,
     items: [
       { title: "All Users", url: "/users" },
-      { title: "List and details of all company managers", url: "/users/managers" },
+      { title: "Company manager", url: "/users/managers" },
       { title: "Organizers", url: "/users/organizers" },
       { title: "Role & Permission", url: "/users/permissions" },
     ],
