@@ -112,7 +112,7 @@ export default function BotProtectionPage() {
               <div className="p-2 bg-emerald-50 rounded-xl">
                 <ShieldCheck className="h-6 w-6 text-emerald-600" />
               </div>
-              <h1 className="text-3xl font-bold font-headline tracking-tight text-primary">Automatic Security Detection</h1>
+              <h1 className="text-3xl font-bold font-headline tracking-tight text-primary">System defense tools: CAPTCHA Rate limiting Automatic blocking</h1>
             </div>
             <p className="text-muted-foreground text-sm">Monitor and manage platform intelligence for detecting rapid booking patterns, multi-account abuse, and refund fraud.</p>
           </div>
