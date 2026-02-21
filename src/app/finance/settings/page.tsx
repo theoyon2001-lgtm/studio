@@ -35,10 +35,10 @@ import {
   Trash2, 
   AlertCircle,
   School,
-  HandHeart,
-  Info,
   Calendar,
-  Zap
+  Zap,
+  Search,
+  Info
 } from "lucide-react"
 import {
   Dialog,
@@ -55,8 +55,18 @@ export default function CommissionSettingsPage() {
   const [loading, setLoading] = useState(false)
   const [isDialogOpen, setIsDialogOpen] = useState(false)
 
+  // Mock events for the dropdown
+  const platformEvents = [
+    { id: "evt-1", name: "Tomorrowland 2024" },
+    { id: "evt-2", name: "Global Tech Summit" },
+    { id: "evt-3", name: "Indie Film Festival" },
+    { id: "evt-4", name: "Summer Food Expo" },
+    { id: "evt-5", name: "Rock Fest 2024" },
+    { id: "evt-6", name: "Yoga Workshop" },
+  ]
+
   const [globalSettings, setGlobalSettings] = useState({
-    model: "percentage", // percentage, fixed, hybrid
+    model: "percentage", 
     percentageRate: 10,
     fixedFee: 1.50,
     isActive: true
@@ -66,7 +76,6 @@ export default function CommissionSettingsPage() {
     { id: "1", name: "School Programs", type: "category", rule: "Free (0%)", status: "Active" },
     { id: "2", name: "Tomorrowland 2024", type: "event", rule: "Custom ($2.50)", status: "Active" },
     { id: "3", name: "Non-Profit Galas", type: "category", rule: "Reduced (2%)", status: "Active" },
-    { id: "4", name: "Community Workshops", type: "event", rule: "Free", status: "Active" },
   ])
 
   const [newOverride, setNewOverride] = useState({
@@ -136,7 +145,7 @@ export default function CommissionSettingsPage() {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <h1 className="text-3xl font-bold font-headline tracking-tight text-primary">Commission Strategy</h1>
-            <p className="text-muted-foreground">Define and manage how the platform earns. Set any amount for any event, or make it free.</p>
+            <p className="text-muted-foreground">Define platform earning models and specific event-level overrides.</p>
           </div>
           <Button onClick={handleSave} disabled={loading} className="bg-primary hover:bg-primary/90 h-11 px-6 shadow-lg shadow-primary/20">
             {loading ? "Saving..." : <><Save className="h-4 w-4 mr-2" /> Save Configuration</>}
@@ -255,12 +264,12 @@ export default function CommissionSettingsPage() {
               <CardContent className="pt-6">
                 <div className="flex items-start gap-3">
                   <div className="p-2 bg-white/20 rounded-lg">
-                    <Info className="h-5 w-5 text-white" />
+                    <Zap className="h-5 w-5 text-white" />
                   </div>
                   <div className="space-y-2">
-                    <h4 className="font-bold">Pro-Tip</h4>
-                    <p className="text-sm opacity-90 leading-relaxed">
-                      You can set individual events to **Free** by adding an override with **0%** or **$0.00** commission. This is ideal for community or school-sponsored events.
+                    <h4 className="font-bold text-sm">Pro-Tip: Flex Pricing</h4>
+                    <p className="text-xs opacity-90 leading-relaxed">
+                      I will be able to set any commission amount for any event as I wish, or make it free. Free events are great for community growth!
                     </p>
                   </div>
                 </div>
@@ -274,7 +283,7 @@ export default function CommissionSettingsPage() {
                 <div className="flex items-center justify-between">
                   <div>
                     <CardTitle className="text-lg">Event & Category Overrides</CardTitle>
-                    <CardDescription>Custom commission amounts for any specific event.</CardDescription>
+                    <CardDescription>Custom rules for specific platform entities.</CardDescription>
                   </div>
                   <div className="flex gap-2">
                     <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
@@ -287,31 +296,22 @@ export default function CommissionSettingsPage() {
                         <DialogHeader>
                           <DialogTitle>Add Custom Commission Rule</DialogTitle>
                           <DialogDescription>
-                            Set any commission amount for any event, or make it free.
+                            Select an event and set its specific commission rate.
                           </DialogDescription>
                         </DialogHeader>
                         <div className="grid gap-4 py-4">
                           <div className="grid gap-2">
-                            <Label htmlFor="target">Event or Category Name</Label>
-                            <Input 
-                              id="target" 
-                              placeholder="e.g. Science Fair 2024" 
-                              value={newOverride.target}
-                              onChange={(e) => setNewOverride({...newOverride, target: e.target.value})}
-                            />
-                          </div>
-                          <div className="grid gap-2">
-                            <Label>Override Level</Label>
+                            <Label htmlFor="target">Target Event</Label>
                             <Select 
-                              value={newOverride.type} 
-                              onValueChange={(v) => setNewOverride({...newOverride, type: v})}
+                              onValueChange={(v) => setNewOverride({...newOverride, target: v})}
                             >
                               <SelectTrigger>
-                                <SelectValue />
+                                <SelectValue placeholder="Search and select event..." />
                               </SelectTrigger>
                               <SelectContent>
-                                <SelectItem value="event">Specific Event</SelectItem>
-                                <SelectItem value="category">Whole Category</SelectItem>
+                                {platformEvents.map((evt) => (
+                                  <SelectItem key={evt.id} value={evt.name}>{evt.name}</SelectItem>
+                                ))}
                               </SelectContent>
                             </Select>
                           </div>
@@ -369,7 +369,7 @@ export default function CommissionSettingsPage() {
                             <div className={`p-2 rounded-lg ${exc.rule.includes('Free') ? 'bg-emerald-50 text-emerald-600' : 'bg-blue-50 text-blue-600'}`}>
                               {exc.type === 'category' ? <School className="h-4 w-4" /> : <Calendar className="h-4 w-4" />}
                             </div>
-                            <span className="font-bold text-slate-900">{exc.name}</span>
+                            <span className="font-bold text-slate-900 text-sm">{exc.name}</span>
                           </div>
                         </TableCell>
                         <TableCell>
