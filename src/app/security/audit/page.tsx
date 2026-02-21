@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useState } from "react"
@@ -95,7 +94,7 @@ export default function AdministrativeAuditLogs() {
 
   const getTypeBadge = (type: string) => {
     switch (type) {
-      case "financial": return <Badge className="bg-emerald-500">Financial</Badge>
+      case "financial": return <Badge className="bg-emerald-50">Financial</Badge>
       case "security": return <Badge variant="destructive">Security</Badge>
       case "config": return <Badge className="bg-blue-500">Configuration</Badge>
       case "update": return <Badge variant="secondary">Content Edit</Badge>
@@ -108,7 +107,7 @@ export default function AdministrativeAuditLogs() {
       <div className="flex flex-col gap-6 max-w-6xl mx-auto">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold font-headline tracking-tight text-primary">Administrative Audit Logs</h1>
+            <h1 className="text-3xl font-bold font-headline tracking-tight text-primary">Audit Logs</h1>
             <p className="text-muted-foreground text-sm italic mt-1">
               Track admin-level actions: <span className="font-bold text-slate-900">Who edited events</span>, <span className="font-bold text-slate-900">Who approved payouts</span>, and <span className="font-bold text-slate-900">Who changed commission rules</span>.
             </p>
