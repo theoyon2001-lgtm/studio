@@ -1,7 +1,7 @@
 
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
 import { useRouter } from "next/navigation"
 import { DashboardShell } from "@/components/dashboard-shell"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card"
@@ -27,7 +27,9 @@ import {
   MapPin, 
   Save, 
   Users,
-  Fingerprint
+  Fingerprint,
+  Upload,
+  X
 } from "lucide-react"
 import Link from "next/link"
 import { useToast } from "@/hooks/use-toast"
@@ -36,6 +38,7 @@ export default function CreateEventPage() {
   const router = useRouter()
   const { toast } = useToast()
   const [loading, setLoading] = useState(false)
+  const fileInputRef = useRef<HTMLInputElement>(null)
 
   const [formData, setFormData] = useState({
     id: "",
@@ -56,6 +59,26 @@ export default function CreateEventPage() {
     const generatedId = Math.floor(100000 + Math.random() * 900000).toString();
     setFormData(prev => ({ ...prev, id: generatedId }));
   }, []);
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setFormData(prev => ({ ...prev, bannerUrl: reader.result as string }));
+        toast({
+          title: "Image Uploaded",
+          description: "Local file has been processed for preview.",
+        });
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const clearImage = () => {
+    setFormData(prev => ({ ...prev, bannerUrl: "" }));
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  };
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -189,28 +212,64 @@ export default function CreateEventPage() {
               <CardContent className="pt-6">
                 <div className="space-y-4">
                   <div className="space-y-2">
-                    <Label htmlFor="banner">Event Banner URL</Label>
-                    <Input 
-                      id="banner" 
-                      placeholder="https://example.com/banner.jpg" 
-                      required 
-                      value={formData.bannerUrl}
-                      onChange={(e) => setFormData({...formData, bannerUrl: e.target.value})}
-                    />
-                  </div>
-                  {formData.bannerUrl && (
-                    <div className="relative aspect-video rounded-xl overflow-hidden border bg-slate-100 flex items-center justify-center">
-                      <img 
-                        src={formData.bannerUrl} 
-                        alt="Preview" 
-                        className="object-cover w-full h-full"
-                        onError={(e) => (e.currentTarget.style.display = 'none')}
-                      />
-                      <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-20">
-                        <Camera className="h-12 w-12" />
+                    <Label htmlFor="banner">Event Banner</Label>
+                    <div className="flex flex-col sm:flex-row gap-3">
+                      <div className="flex-1">
+                        <Input 
+                          id="banner" 
+                          placeholder="Paste image URL here..." 
+                          value={formData.bannerUrl.startsWith('data:') ? 'Local file uploaded' : formData.bannerUrl}
+                          onChange={(e) => setFormData({...formData, bannerUrl: e.target.value})}
+                          disabled={formData.bannerUrl.startsWith('data:')}
+                        />
+                      </div>
+                      <div className="flex gap-2">
+                        <Input 
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          ref={fileInputRef}
+                          onChange={handleFileChange}
+                        />
+                        <Button 
+                          type="button" 
+                          variant="outline" 
+                          className="gap-2 shrink-0 h-10"
+                          onClick={() => fileInputRef.current?.click()}
+                        >
+                          <Upload className="h-4 w-4" /> Upload from Device
+                        </Button>
+                        {formData.bannerUrl && (
+                          <Button 
+                            type="button" 
+                            variant="ghost" 
+                            size="icon" 
+                            className="h-10 w-10 text-rose-500 hover:text-rose-600 hover:bg-rose-50"
+                            onClick={clearImage}
+                          >
+                            <X className="h-4 w-4" />
+                          </Button>
+                        )}
                       </div>
                     </div>
-                  )}
+                    <p className="text-[10px] text-muted-foreground italic">Preferred aspect ratio 16:9. Supports JPG, PNG and WebP.</p>
+                  </div>
+
+                  <div className="relative aspect-video rounded-xl overflow-hidden border-2 border-dashed bg-slate-50 flex items-center justify-center group">
+                    {formData.bannerUrl ? (
+                      <img 
+                        src={formData.bannerUrl} 
+                        alt="Event Banner Preview" 
+                        className="object-cover w-full h-full transition-transform duration-500 group-hover:scale-105"
+                      />
+                    ) : (
+                      <div className="flex flex-col items-center gap-2 text-slate-400">
+                        <Camera className="h-12 w-12 opacity-20" />
+                        <p className="text-sm font-medium">Image Preview Window</p>
+                      </div>
+                    )}
+                    <div className="absolute inset-0 bg-black/5 pointer-events-none" />
+                  </div>
                 </div>
               </CardContent>
             </Card>
