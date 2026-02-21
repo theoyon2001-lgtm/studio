@@ -45,10 +45,10 @@ export function DashboardShell({ children }: DashboardShellProps) {
                 <p className="text-sm font-medium leading-none">{adminName}</p>
                 <p className="text-xs text-muted-foreground">admin@ticketkinun.com</p>
               </div>
-              <Button variant="ghost" size="icon" className="rounded-full h-9 w-9 p-0 border border-slate-200 overflow-hidden bg-slate-100">
+              <Button variant="ghost" size="icon" className="rounded-full h-11 w-11 p-0 border-2 border-slate-200 overflow-hidden bg-slate-100 transition-transform hover:scale-105">
                 <Avatar className="h-full w-full">
                   <AvatarImage src={profileImage} alt={adminName} className="object-cover" />
-                  <AvatarFallback className="text-[10px] font-bold">{adminName.charAt(0)}</AvatarFallback>
+                  <AvatarFallback className="text-xs font-bold">{adminName.charAt(0)}</AvatarFallback>
                 </Avatar>
               </Button>
             </div>

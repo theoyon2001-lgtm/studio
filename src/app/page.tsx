@@ -156,22 +156,23 @@ export default function Dashboard() {
       <div className="flex flex-col gap-8 max-w-7xl mx-auto relative">
         {/* Header Section: Catchy & Personalized */}
         <div className="flex flex-col md:flex-row justify-between items-end md:items-center gap-6 pb-2">
-          <div className="flex items-center gap-5">
+          <div className="flex items-center gap-6">
             <div className="relative group">
-              <div className="h-16 w-16 rounded-2xl overflow-hidden border-2 border-white shadow-lg ring-4 ring-primary/5">
+              <div className="h-20 w-20 rounded-full overflow-hidden border-4 border-white shadow-xl ring-4 ring-primary/5 transition-transform duration-500 group-hover:scale-105">
                 <Avatar className="h-full w-full">
                   <AvatarImage src={profileImage} alt={adminName} className="object-cover" />
-                  <AvatarFallback className="bg-primary text-white font-bold">{adminName.charAt(0)}</AvatarFallback>
+                  <AvatarFallback className="bg-primary text-white font-bold text-xl">{adminName.charAt(0)}</AvatarFallback>
                 </Avatar>
               </div>
-              <div className="absolute -bottom-1 -right-1 h-5 w-5 bg-emerald-500 rounded-full border-2 border-white flex items-center justify-center shadow-sm">
-                <div className="h-1.5 w-1.5 rounded-full bg-white animate-pulse" />
+              <div className="absolute bottom-1 right-1 h-6 w-6 bg-emerald-500 rounded-full border-2 border-white flex items-center justify-center shadow-md">
+                <div className="h-2 w-2 rounded-full bg-white animate-pulse" />
               </div>
             </div>
             <div>
-              <div className="flex items-center gap-4">
-                <h1 className="text-4xl font-black tracking-tight bg-gradient-to-br from-[#1e1b4b] via-[#2D1B69] to-[#4c1d95] bg-clip-text text-transparent drop-shadow-[0_0_15px_rgba(139,92,246,0.4)] whitespace-nowrap">
-                  {greeting}, {adminName}
+              <div className="flex flex-col">
+                <span className="text-xs font-bold text-muted-foreground uppercase tracking-widest mb-1">{greeting}</span>
+                <h1 className="text-4xl font-black tracking-tight bg-gradient-to-r from-primary via-purple-600 to-accent bg-clip-text text-transparent drop-shadow-[0_0_15px_rgba(34,66,147,0.2)] whitespace-nowrap">
+                  {adminName}
                 </h1>
               </div>
               <p className="text-muted-foreground text-xs mt-1.5 font-medium italic">Here is what is happening with Ticket Kinun today.</p>
