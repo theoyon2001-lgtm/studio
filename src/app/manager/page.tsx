@@ -77,10 +77,10 @@ export default function ManagerDashboard() {
                 <h1 className="text-3xl font-extrabold font-headline tracking-tight text-primary">
                   {greeting}, Manager
                 </h1>
-                <p className="text-muted-foreground flex items-center gap-2">
+                <div className="text-muted-foreground flex items-center gap-2 text-sm">
                   Managing <span className="font-bold text-slate-900">Global Tech Solutions Portfolio</span>
                   <Badge variant="secondary" className="text-[10px] h-5 bg-blue-50 text-blue-700">CORPORATE</Badge>
-                </p>
+                </div>
               </div>
             </div>
           </div>
