@@ -138,7 +138,7 @@ const items = [
     url: "/settings",
     icon: Settings,
     items: [
-      { title: "Payment Gateway", url: "/settings" },
+      { title: "Configure payment providers:  SSLCommerz  uddokta pay  bKash", url: "/settings" },
       { title: "Configure payment providers:  SSLCommerz  uddokta pay  bKash", url: "/settings/tax" },
       { title: "VAT percentage  Service charge  Multi-currency support", url: "/settings/api" },
       { title: "SEO Settings", url: "/settings/seo" },
