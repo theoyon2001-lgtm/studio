@@ -129,7 +129,7 @@ const items = [
       { title: "Detect suspicious activity:  Multiple failed payments  Unusual bulk purchases  Bot-like behavior", url: "/security/logs" },
       { title: "Track:  Login IP  Device usage  Location data", url: "/security/ip-logs" },
       { title: "Track admin-level actions:  Who edited events  Who approved payouts  Who changed commission rules", url: "/security/audit" },
-      { title: "System defense tools:  CAPTCHA  Rate limiting  Automatic blocking", url: "/security/bot" },
+      { title: "Automatic detection of:  Rapid ticket booking  Duplicate accounts  Abnormal refund requests", url: "/security/bot" },
     ],
   },
   {
