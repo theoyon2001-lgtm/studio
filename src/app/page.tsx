@@ -114,7 +114,13 @@ export default function Dashboard() {
 
   return (
     <DashboardShell>
-      <div className="flex flex-col gap-8 max-w-7xl mx-auto">
+      {/* Decorative background elements for a colorful dashboard */}
+      <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none opacity-20">
+        <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary rounded-full blur-[120px]" />
+        <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-accent rounded-full blur-[120px]" />
+      </div>
+
+      <div className="flex flex-col gap-8 max-w-7xl mx-auto relative">
         {/* Header Section: Catchy & Personalized */}
         <div className="flex flex-col md:flex-row justify-between items-end md:items-center gap-6 pb-2">
           <div className="flex items-center gap-5">
@@ -134,7 +140,7 @@ export default function Dashboard() {
                 <span className="text-sm font-semibold text-slate-500 mb-[-4px] tracking-wide">{greeting},</span>
                 <div className="flex items-center gap-3">
                   <h1 className="text-4xl font-black tracking-tight bg-gradient-to-r from-slate-900 via-slate-800 to-primary bg-clip-text text-transparent">
-                    {adminName.split(' ')[0]}!
+                    super admin
                   </h1>
                   <Badge className="bg-emerald-50 text-emerald-700 hover:bg-emerald-50 border-emerald-100 rounded-lg px-2 py-0 h-6 font-bold text-[10px] uppercase tracking-wider">
                     <CheckCircle2 className="h-3 w-3 mr-1" /> ALL SYSTEMS ONLINE
