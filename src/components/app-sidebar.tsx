@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -138,7 +139,7 @@ const items = [
     icon: Settings,
     items: [
       { title: "Payment Gateway", url: "/settings" },
-      { title: "Tax & Currency", url: "/settings/tax" },
+      { title: "Configure payment providers:  SSLCommerz  uddokta pay  bKash", url: "/settings/tax" },
       { title: "API Keys", url: "/settings/api" },
       { title: "SEO Settings", url: "/settings/seo" },
       { title: "Maintenance Mode", url: "/settings/maintenance" },
