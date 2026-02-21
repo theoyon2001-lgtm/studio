@@ -16,7 +16,8 @@ import {
   Settings,
   ChevronRight,
   LogOut,
-  UserCircle
+  UserCircle,
+  Building2
 } from "lucide-react"
 
 import {
@@ -46,6 +47,7 @@ const items = [
     icon: LayoutDashboard,
     items: [
       { title: "Platform Overview", url: "/" },
+      { title: "Manager Dashboard", url: "/manager" },
       { title: "Today's Sales", url: "/dashboard/sales" },
       { title: "System Alerts", url: "/dashboard/alerts" },
     ],
