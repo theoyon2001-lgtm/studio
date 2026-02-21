@@ -140,7 +140,7 @@ const items = [
     items: [
       { title: "Payment Gateway", url: "/settings/tax" },
       { title: "VAT percentage  Service charge total amount  Multi-currency support", url: "/settings/api" },
-      { title: "SEO Settings", url: "/settings/seo" },
+      { title: "Improve search engine visibility:  Meta title  Meta description  Sitemap  Open Graph tags", url: "/settings/seo" },
       { title: "Maintenance Mode", url: "/settings/maintenance" },
     ],
   },
