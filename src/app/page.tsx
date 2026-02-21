@@ -42,6 +42,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { useProfile } from "@/components/profile-provider"
 import Link from "next/link"
+import { useToast } from "@/hooks/use-toast"
 
 const revenueData = [
   { name: "Jan", total: 45000 },
@@ -62,6 +63,7 @@ const categoryData = [
 
 export default function Dashboard() {
   const { adminName, profileImage } = useProfile()
+  const { toast } = useToast()
   const [greeting, setGreeting] = useState("Good morning")
 
   useEffect(() => {
@@ -113,6 +115,36 @@ export default function Dashboard() {
     }
   ]
 
+  const handleExport = () => {
+    const headers = ["User", "Action", "Event", "Time"]
+    const data = [
+      ["Emma Wilson", "purchased 4 VIP tickets", "Tomorrowland 2024", "2m ago"],
+      ["LiveNation Global", "published a new event", "Summer Jazz Night", "15m ago"],
+      ["Michael Ross", "refund requested ($450)", "Tech Summit", "1h ago"],
+      ["System", "automatically approved event", "Local Meetup #4", "2h ago"],
+    ]
+    
+    const csvContent = [
+      headers.join(","),
+      ...data.map(row => row.join(","))
+    ].join("\n")
+
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement("a")
+    link.setAttribute("href", url)
+    link.setAttribute("download", "ticketflow_dashboard_activity.csv")
+    link.style.visibility = "hidden"
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    
+    toast({
+      title: "Export Successful",
+      description: "Your dashboard activity data has been downloaded.",
+    })
+  }
+
   return (
     <DashboardShell>
       {/* Decorative background elements for a colorful dashboard */}
@@ -153,7 +185,11 @@ export default function Dashboard() {
           </div>
           
           <div className="flex items-center gap-3">
-            <Button variant="outline" className="rounded-xl h-11 px-5 border-slate-200 bg-white hover:bg-slate-50 font-bold text-slate-600">
+            <Button 
+              variant="outline" 
+              className="rounded-xl h-11 px-5 border-slate-200 bg-white hover:bg-slate-50 font-bold text-slate-600"
+              onClick={handleExport}
+            >
               <Download className="h-4 w-4 mr-2" /> Export
             </Button>
             <Button asChild className="rounded-xl h-11 px-6 bg-primary hover:bg-primary/90 text-white font-bold shadow-xl shadow-primary/20 border-b-4 border-primary/20 active:border-b-0 transition-all">
