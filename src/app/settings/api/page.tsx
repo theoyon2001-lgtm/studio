@@ -56,7 +56,7 @@ export default function FinancialGovernancePage() {
       <div className="flex flex-col gap-6 max-w-5xl mx-auto">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold font-headline tracking-tight text-primary">Financial Governance</h1>
+            <h1 className="text-3xl font-bold font-headline tracking-tight text-primary">Tax Calculator</h1>
             <p className="text-muted-foreground text-sm mt-1">Manage global tax rates, service fees, and regional currency support.</p>
           </div>
           <Button onClick={handleSave} disabled={loading} className="bg-primary hover:bg-primary/90 h-11 px-6 shadow-lg shadow-primary/20">
