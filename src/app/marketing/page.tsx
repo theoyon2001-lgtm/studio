@@ -99,9 +99,9 @@ export default function MarketingPage() {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">All Customers</SelectItem>
-                    <SelectItem value="vip">VIP Customers (LTV > $1000)</SelectItem>
-                    <SelectItem value="new">New Customers (Joined < 30d)</SelectItem>
-                    <SelectItem value="inactive">Inactive (No purchase > 90d)</SelectItem>
+                    <SelectItem value="vip">VIP Customers (LTV &gt; $1000)</SelectItem>
+                    <SelectItem value="new">New Customers (Joined &lt; 30d)</SelectItem>
+                    <SelectItem value="inactive">Inactive (No purchase &gt; 90d)</SelectItem>
                     <SelectItem value="event-leads">Event Lead List</SelectItem>
                   </SelectContent>
                 </Select>
