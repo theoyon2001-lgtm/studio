@@ -27,7 +27,8 @@ import {
   Clock,
   Eye,
   Edit3,
-  Trash2
+  Trash2,
+  Download
 } from "lucide-react"
 import Image from "next/image"
 
@@ -90,6 +91,33 @@ export default function EventsPage() {
     },
   ]
 
+  const handleExportCSV = () => {
+    const headers = ["ID", "Event Name", "Organizer", "Category", "Status", "Date", "Venue", "Tickets Sold"]
+    const csvRows = [
+      headers.join(","),
+      ...events.map(event => [
+        event.id,
+        `"${event.name}"`,
+        `"${event.organizer}"`,
+        `"${event.category}"`,
+        event.status,
+        `"${event.date}"`,
+        `"${event.venue}"`,
+        event.ticketsSold
+      ].join(","))
+    ].join("\n")
+
+    const blob = new Blob([csvRows], { type: "text/csv;charset=utf-8;" })
+    const link = document.createElement("a")
+    const url = URL.createObjectURL(blob)
+    link.setAttribute("href", url)
+    link.setAttribute("download", "ticketflow_events_export.csv")
+    link.style.visibility = "hidden"
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+  }
+
   const getStatusBadge = (status: string) => {
     switch (status) {
       case "Approved":
@@ -124,7 +152,9 @@ export default function EventsPage() {
             <p className="text-muted-foreground">Monitor, approve, and manage all events across the platform.</p>
           </div>
           <div className="flex gap-2">
-            <Button variant="outline">Export CSV</Button>
+            <Button variant="outline" onClick={handleExportCSV}>
+              <Download className="h-4 w-4 mr-2" /> Export CSV
+            </Button>
             <Button asChild className="bg-accent hover:bg-accent/90 text-white font-bold">
               <Link href="/events/create">
                 <Plus className="h-4 w-4 mr-2" /> Create New Event
