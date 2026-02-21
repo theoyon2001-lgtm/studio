@@ -25,7 +25,11 @@ import {
   UserCheck, 
   Eye, 
   Trash2,
-  ShieldCheck
+  ShieldCheck,
+  Mail,
+  Calendar,
+  User as UserIcon,
+  Activity
 } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 import {
@@ -36,19 +40,28 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 
 const initialUsers = [
-  { id: "1", name: "Alice Freeman", email: "alice@example.com", role: "Organizer", status: "Active", joined: "2023-10-12" },
-  { id: "2", name: "Bob Smith", email: "bob@payout.com", role: "Manager", status: "Active", joined: "2023-11-05" },
-  { id: "3", name: "Charlie Day", email: "char@mail.com", role: "Customer", status: "Suspended", joined: "2024-01-20" },
-  { id: "4", name: "Diana Prince", email: "diana@amazon.com", role: "Customer", status: "Active", joined: "2024-02-15" },
-  { id: "5", name: "Edward Norton", email: "ed@fight.com", role: "Organizer", status: "Active", joined: "2024-03-01" },
+  { id: "1", name: "Alice Freeman", email: "alice@example.com", role: "Organizer", status: "Active", joined: "2023-10-12", avatar: "https://picsum.photos/seed/user1/100/100" },
+  { id: "2", name: "Bob Smith", email: "bob@payout.com", role: "Manager", status: "Active", joined: "2023-11-05", avatar: "https://picsum.photos/seed/user2/100/100" },
+  { id: "3", name: "Charlie Day", email: "char@mail.com", role: "Customer", status: "Suspended", joined: "2024-01-20", avatar: "https://picsum.photos/seed/user3/100/100" },
+  { id: "4", name: "Diana Prince", email: "diana@amazon.com", role: "Customer", status: "Active", joined: "2024-02-15", avatar: "https://picsum.photos/seed/user4/100/100" },
+  { id: "5", name: "Edward Norton", email: "ed@fight.com", role: "Organizer", status: "Active", joined: "2024-03-01", avatar: "https://picsum.photos/seed/user5/100/100" },
 ]
 
 export default function UserManagement() {
   const { toast } = useToast()
   const [users, setUsers] = useState(initialUsers)
   const [searchTerm, setSearchTerm] = useState("")
+  const [selectedUser, setSelectedUser] = useState<typeof initialUsers[0] | null>(null)
 
   const filteredUsers = users.filter(user => 
     user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -166,6 +179,7 @@ export default function UserManagement() {
                             size="icon" 
                             className="h-8 w-8 text-slate-400 hover:text-primary"
                             title="View Profile"
+                            onClick={() => setSelectedUser(user)}
                           >
                             <Eye className="h-4 w-4" />
                           </Button>
@@ -219,6 +233,85 @@ export default function UserManagement() {
             </p>
           </div>
         </Card>
+
+        {/* View Profile Dialog */}
+        <Dialog open={!!selectedUser} onOpenChange={(open) => !open && setSelectedUser(null)}>
+          <DialogContent className="sm:max-w-[425px]">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <UserIcon className="h-5 w-5 text-primary" /> User Profile Details
+              </DialogTitle>
+              <DialogDescription>
+                Comprehensive overview of the selected platform identity.
+              </DialogDescription>
+            </DialogHeader>
+            {selectedUser && (
+              <div className="space-y-6 pt-4">
+                <div className="flex items-center gap-4 p-4 rounded-xl bg-slate-50 border">
+                  <Avatar className="h-16 w-16 border-2 border-white shadow-sm">
+                    <AvatarImage src={selectedUser.avatar} />
+                    <AvatarFallback>{selectedUser.name.charAt(0)}</AvatarFallback>
+                  </Avatar>
+                  <div className="flex flex-col">
+                    <h3 className="text-lg font-bold text-slate-900">{selectedUser.name}</h3>
+                    <p className="text-sm text-muted-foreground">{selectedUser.email}</p>
+                    <div className="flex gap-2 mt-2">
+                      <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-100 uppercase text-[10px] font-bold">
+                        {selectedUser.role}
+                      </Badge>
+                      <Badge className={selectedUser.status === 'Active' ? 'bg-emerald-500' : 'bg-rose-500'}>
+                        {selectedUser.status}
+                      </Badge>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-1">
+                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest flex items-center gap-1">
+                      <Calendar className="h-3 w-3" /> Member Since
+                    </p>
+                    <p className="text-sm font-medium text-slate-700">{selectedUser.joined}</p>
+                  </div>
+                  <div className="space-y-1">
+                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest flex items-center gap-1">
+                      <ShieldCheck className="h-3 w-3" /> Platform ID
+                    </p>
+                    <p className="text-sm font-mono text-slate-700">#UID-{selectedUser.id.padStart(4, '0')}</p>
+                  </div>
+                </div>
+
+                <div className="space-y-3 pt-4 border-t">
+                  <h4 className="text-xs font-bold text-slate-900 uppercase">Recent Activity Snapshot</h4>
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-3 p-2 rounded-lg bg-slate-50/50 text-xs">
+                      <div className="h-2 w-2 rounded-full bg-emerald-500" />
+                      <span className="flex-1">Last login detected from London, UK</span>
+                      <span className="text-muted-foreground text-[10px]">2h ago</span>
+                    </div>
+                    <div className="flex items-center gap-3 p-2 rounded-lg bg-slate-50/50 text-xs">
+                      <div className="h-2 w-2 rounded-full bg-blue-500" />
+                      <span className="flex-1">Profile security settings updated</span>
+                      <span className="text-muted-foreground text-[10px]">Yesterday</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex gap-2 pt-4">
+                  <Button className="flex-1 font-bold" onClick={() => handleEditUser(selectedUser.name)}>
+                    <UserCog className="h-4 w-4 mr-2" /> Edit User
+                  </Button>
+                  <Button variant="outline" size="icon" className="text-rose-600 hover:bg-rose-50" onClick={() => {
+                    handleDeleteUser(selectedUser.id);
+                    setSelectedUser(null);
+                  }}>
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                </div>
+              </div>
+            )}
+          </DialogContent>
+        </Dialog>
       </div>
     </DashboardShell>
   )
