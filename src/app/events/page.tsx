@@ -35,7 +35,7 @@ import Image from "next/image"
 export default function EventsPage() {
   const events = [
     { 
-      id: "1", 
+      id: "482910", 
       name: "Tomorrowland 2024", 
       organizer: "LiveNation", 
       category: "Music", 
@@ -46,7 +46,7 @@ export default function EventsPage() {
       ticketsSold: "98%"
     },
     { 
-      id: "2", 
+      id: "992102", 
       name: "Global Tech Summit", 
       organizer: "TechConf Global", 
       category: "Conference", 
@@ -57,7 +57,7 @@ export default function EventsPage() {
       ticketsSold: "45%"
     },
     { 
-      id: "3", 
+      id: "110293", 
       name: "Indie Film Festival", 
       organizer: "ArtHouse Collective", 
       category: "Cinema", 
@@ -68,7 +68,7 @@ export default function EventsPage() {
       ticketsSold: "72%"
     },
     { 
-      id: "4", 
+      id: "552918", 
       name: "Charity Gala 2024", 
       organizer: "Helping Hands", 
       category: "Gala", 
@@ -79,7 +79,7 @@ export default function EventsPage() {
       ticketsSold: "0%"
     },
     { 
-      id: "5", 
+      id: "882104", 
       name: "Summer Food Expo", 
       organizer: "Gourmet Group", 
       category: "Food & Drink", 
@@ -212,6 +212,7 @@ export default function EventsPage() {
             <Table>
               <TableHeader className="bg-slate-50/50">
                 <TableRow>
+                  <TableHead className="w-[100px]">Event ID</TableHead>
                   <TableHead className="w-[300px]">Event Details</TableHead>
                   <TableHead>Category</TableHead>
                   <TableHead>Date & Venue</TableHead>
@@ -223,6 +224,9 @@ export default function EventsPage() {
               <TableBody>
                 {events.map((event) => (
                   <TableRow key={event.id} className="hover:bg-slate-50/50 transition-colors">
+                    <TableCell>
+                      <span className="font-mono text-xs font-bold text-primary">#{event.id}</span>
+                    </TableCell>
                     <TableCell>
                       <div className="flex items-center gap-3">
                         <div className="relative h-12 w-16 rounded overflow-hidden flex-shrink-0 bg-slate-100">
