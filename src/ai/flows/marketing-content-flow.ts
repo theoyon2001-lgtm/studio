@@ -18,14 +18,14 @@ const MarketingContentInputSchema = z.object({
   eventLocation: z.string().optional().describe('The location of the event (e.g., Central Park).'),
   campaignGoal: z.string().describe('The main goal of the marketing campaign (e.g., Increase ticket sales by 20%, Promote early bird discounts).'),
   targetAudience: z.string().describe('The target audience for the marketing content (e.g., Young adults interested in indie music, Professionals seeking networking opportunities).'),
-  contentType: z.enum(['promoCode', 'campaignMessage', 'pushNotification', 'emailTemplate']).describe('The type of marketing content to generate.'),
+  contentType: z.enum(['promoCode', 'campaignMessage', 'pushNotification', 'emailTemplate', 'sms']).describe('The type of marketing content to generate.'),
   promoCodeDetails: z.string().optional().describe('Specific details for a promo code, if applicable (e.g., "FLASH20 for 20% off for first 100 tickets").'),
 });
 export type MarketingContentInput = z.infer<typeof MarketingContentInputSchema>;
 
 const MarketingContentOutputSchema = z.object({
   generatedContent: z.string().describe('The generated marketing copy.'),
-  contentType: z.enum(['promoCode', 'campaignMessage', 'pushNotification', 'emailTemplate']).describe('The type of marketing content generated, echoing the input.'),
+  contentType: z.enum(['promoCode', 'campaignMessage', 'pushNotification', 'emailTemplate', 'sms']).describe('The type of marketing content generated, echoing the input.'),
 });
 export type MarketingContentOutput = z.infer<typeof MarketingContentOutputSchema>;
 
@@ -54,6 +54,7 @@ Based on the 'Content Type', generate the appropriate marketing copy:
 -   **If 'promoCode'**: Generate a creative and attention-grabbing announcement for the promo code. Include usage instructions and emphasize the benefit.
 -   **If 'campaignMessage'**: Create a short, impactful, and versatile message suitable for general marketing channels (social media, website banners).
 -   **If 'pushNotification'**: Craft a concise, urgent, and attention-grabbing push notification (max 160 characters) to prompt immediate action.
+-   **If 'sms'**: Create a very short, impactful SMS message (max 160 chars) with a clear CTA and sense of urgency.
 -   **If 'emailTemplate'**: Provide a full email draft including a compelling subject line, a engaging body that highlights event benefits and call to action, and closing remarks. Ensure it's ready to be sent.
 
 Your response should only contain the generated content for the specified 'contentType'. Do not include any introductory or concluding remarks outside the content itself. Ensure the output is formatted as a JSON object matching the MarketingContentOutputSchema.`,
