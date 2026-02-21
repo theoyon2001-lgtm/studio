@@ -142,7 +142,7 @@ const items = [
       { title: "Improve search engine visibility:  Meta title  Meta description  Sitemap  Open Graph tags", url: "/settings/seo" },
       { title: "Temporarily disable public access while allowing admin access.", url: "/settings/maintenance" },
       { title: "Manage third-party integrations:  SMS API  Email API  Payment API", url: "/settings/api-keys" },
-      { title: "Backup System", url: "/settings/backup" },
+      { title: "Daily backup  Weekly backup  Cloud storage backup", url: "/settings/backup" },
     ],
   },
 ]
