@@ -31,7 +31,8 @@ import {
   Search,
   Filter,
   History,
-  Info
+  Info,
+  Sparkles
 } from "lucide-react"
 import { detectFraud, type FraudDetectionOutput } from "@/ai/flows/fraud-detection-flow"
 
