@@ -15,7 +15,8 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
-import { 
+import { Label } from "@/components/ui/label"
+import {
   Search, 
   Plus, 
   Filter, 
@@ -29,7 +30,9 @@ import {
   Mail,
   Calendar,
   User as UserIcon,
-  Activity
+  Activity,
+  Save,
+  Loader2
 } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 import {
@@ -44,9 +47,17 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 
 const initialUsers = [
@@ -62,6 +73,8 @@ export default function UserManagement() {
   const [users, setUsers] = useState(initialUsers)
   const [searchTerm, setSearchTerm] = useState("")
   const [selectedUser, setSelectedUser] = useState<typeof initialUsers[0] | null>(null)
+  const [editingUser, setEditingUser] = useState<typeof initialUsers[0] | null>(null)
+  const [isSaving, setIsSaving] = useState(false)
 
   const filteredUsers = users.filter(user => 
     user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -93,11 +106,21 @@ export default function UserManagement() {
     })
   }
 
-  const handleEditUser = (name: string) => {
-    toast({
-      title: "Edit Mode",
-      description: `Opening permissions editor for ${name}.`
-    })
+  const handleSaveUser = () => {
+    if (!editingUser) return
+    setIsSaving(true)
+    
+    // Simulate API call
+    setTimeout(() => {
+      setUsers(prev => prev.map(u => u.id === editingUser.id ? editingUser : u))
+      setIsSaving(false)
+      setEditingUser(null)
+      toast({
+        title: "Permissions Updated",
+        description: `Access levels for ${editingUser.name} have been synchronized.`,
+        className: "bg-emerald-50 border-emerald-200 text-emerald-900",
+      })
+    }, 1000)
   }
 
   return (
@@ -188,7 +211,7 @@ export default function UserManagement() {
                             size="icon" 
                             className="h-8 w-8 text-slate-400 hover:text-blue-600"
                             title="Edit Permissions"
-                            onClick={() => handleEditUser(user.name)}
+                            onClick={() => setEditingUser(user)}
                           >
                             <UserCog className="h-4 w-4" />
                           </Button>
@@ -298,7 +321,10 @@ export default function UserManagement() {
                 </div>
 
                 <div className="flex gap-2 pt-4">
-                  <Button className="flex-1 font-bold" onClick={() => handleEditUser(selectedUser.name)}>
+                  <Button className="flex-1 font-bold" onClick={() => {
+                    setEditingUser(selectedUser);
+                    setSelectedUser(null);
+                  }}>
                     <UserCog className="h-4 w-4 mr-2" /> Edit User
                   </Button>
                   <Button variant="outline" size="icon" className="text-rose-600 hover:bg-rose-50" onClick={() => {
@@ -308,6 +334,82 @@ export default function UserManagement() {
                     <Trash2 className="h-4 w-4" />
                   </Button>
                 </div>
+              </div>
+            )}
+          </DialogContent>
+        </Dialog>
+
+        {/* Edit Permissions Dialog */}
+        <Dialog open={!!editingUser} onOpenChange={(open) => !open && setEditingUser(null)}>
+          <DialogContent className="sm:max-w-[425px]">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <UserCog className="h-5 w-5 text-blue-600" /> Edit User Permissions
+              </DialogTitle>
+              <DialogDescription>
+                Modify account roles and status for <span className="font-bold text-slate-900">{editingUser?.name}</span>.
+              </DialogDescription>
+            </DialogHeader>
+            {editingUser && (
+              <div className="space-y-6 pt-4">
+                <div className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="role">Platform Role</Label>
+                    <Select 
+                      value={editingUser.role} 
+                      onValueChange={(v) => setEditingUser({...editingUser, role: v})}
+                    >
+                      <SelectTrigger id="role" className="h-11">
+                        <SelectValue placeholder="Select a role" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="Super Admin">Super Admin</SelectItem>
+                        <SelectItem value="Manager">Company Manager</SelectItem>
+                        <SelectItem value="Organizer">Event Organizer</SelectItem>
+                        <SelectItem value="Customer">Regular Customer</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <p className="text-[10px] text-muted-foreground italic">Roles define granular module access across the platform.</p>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="status">Account Status</Label>
+                    <Select 
+                      value={editingUser.status} 
+                      onValueChange={(v) => setEditingUser({...editingUser, status: v})}
+                    >
+                      <SelectTrigger id="status" className="h-11">
+                        <SelectValue placeholder="Select status" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="Active">Active</SelectItem>
+                        <SelectItem value="Suspended">Suspended</SelectItem>
+                        <SelectItem value="Pending">Pending Review</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+
+                <div className="bg-blue-50 p-4 rounded-xl border border-blue-100 flex items-start gap-3">
+                  <Activity className="h-5 w-5 text-blue-600 shrink-0" />
+                  <p className="text-xs text-blue-700 leading-tight">
+                    Changing a user's role may grant or revoke access to sensitive financial data and system settings.
+                  </p>
+                </div>
+
+                <DialogFooter className="gap-2 sm:gap-0">
+                  <Button variant="outline" className="flex-1" onClick={() => setEditingUser(null)}>
+                    Cancel
+                  </Button>
+                  <Button 
+                    className="flex-1 bg-primary hover:bg-primary/90" 
+                    onClick={handleSaveUser}
+                    disabled={isSaving}
+                  >
+                    {isSaving ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Save className="h-4 w-4 mr-2" />}
+                    Save Changes
+                  </Button>
+                </DialogFooter>
               </div>
             )}
           </DialogContent>
