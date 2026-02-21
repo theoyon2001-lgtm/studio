@@ -102,6 +102,7 @@ const items = [
       { title: "Transactions", url: "/finance/transactions" },
       { title: "Payout Control", url: "/finance/payouts" },
       { title: "Refund Override", url: "/finance/refunds" },
+      { title: "Wallet Adjustments", url: "/finance/wallet" },
     ],
   },
   {
