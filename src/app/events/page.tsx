@@ -2,6 +2,7 @@
 "use client"
 
 import { useState } from "react"
+import Link from "next/link"
 import { DashboardShell } from "@/components/dashboard-shell"
 import { 
   Table, 
@@ -19,7 +20,6 @@ import {
   Search, 
   Plus, 
   Filter, 
-  MoreHorizontal, 
   Calendar, 
   MapPin, 
   CheckCircle2, 
@@ -125,8 +125,10 @@ export default function EventsPage() {
           </div>
           <div className="flex gap-2">
             <Button variant="outline">Export CSV</Button>
-            <Button className="bg-accent hover:bg-accent/90 text-white font-bold">
-              <Plus className="h-4 w-4 mr-2" /> Create New Event
+            <Button asChild className="bg-accent hover:bg-accent/90 text-white font-bold">
+              <Link href="/events/create">
+                <Plus className="h-4 w-4 mr-2" /> Create New Event
+              </Link>
             </Button>
           </div>
         </div>
