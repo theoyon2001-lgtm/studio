@@ -1,0 +1,218 @@
+
+"use client"
+
+import * as React from "react"
+import Link from "next/link"
+import { usePathname } from "next/navigation"
+import {
+  LayoutDashboard,
+  Users,
+  Ticket,
+  Database,
+  CircleDollarSign,
+  BarChart3,
+  Megaphone,
+  ShieldAlert,
+  Settings,
+  ChevronRight,
+  LogOut,
+  UserCircle,
+  Building2,
+  CalendarDays,
+  ShieldCheck,
+  AlertTriangle,
+  History,
+  HardDrive
+} from "lucide-react"
+
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarHeader,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarMenuSub,
+  SidebarMenuSubButton,
+  SidebarMenuSubItem,
+  SidebarGroup,
+  SidebarGroupLabel,
+} from "@/components/ui/sidebar"
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible"
+
+const items = [
+  {
+    title: "Dashboard",
+    url: "/",
+    icon: LayoutDashboard,
+    items: [
+      { title: "Platform Overview", url: "/" },
+      { title: "Today's Sales", url: "/dashboard/sales" },
+      { title: "System Alerts", url: "/dashboard/alerts" },
+    ],
+  },
+  {
+    title: "User Management",
+    url: "/users",
+    icon: Users,
+    items: [
+      { title: "All Users", url: "/users" },
+      { title: "Company Managers", url: "/users/managers" },
+      { title: "Organizers", url: "/users/organizers" },
+      { title: "Customers", url: "/users/customers" },
+      { title: "Role & Permission", url: "/users/permissions" },
+    ],
+  },
+  {
+    title: "Event Control",
+    url: "/events",
+    icon: Ticket,
+    items: [
+      { title: "All Events", url: "/events" },
+      { title: "Approve/Reject", url: "/events/approval" },
+      { title: "Featured Events", url: "/events/featured" },
+      { title: "Categories & Venues", url: "/events/categories" },
+      { title: "Registration Settings", url: "/events/settings" },
+    ],
+  },
+  {
+    title: "Customer Database",
+    url: "/customers",
+    icon: Database,
+    items: [
+      { title: "All Customers", url: "/customers" },
+      { title: "Segmentation", url: "/customers/segments" },
+      { title: "Bulk Actions", url: "/customers/bulk" },
+      { title: "Customer Logs", url: "/customers/logs" },
+      { title: "Backup & Restore", url: "/customers/backup" },
+    ],
+  },
+  {
+    title: "Finance & Commission",
+    url: "/finance",
+    icon: CircleDollarSign,
+    items: [
+      { title: "Commission Settings", url: "/finance/settings" },
+      { title: "Platform Earnings", url: "/finance/earnings" },
+      { title: "Transactions", url: "/finance/transactions" },
+      { title: "Payout Control", url: "/finance/payouts" },
+      { title: "Refund Override", url: "/finance/refunds" },
+    ],
+  },
+  {
+    title: "Analytics & Reports",
+    url: "/analytics",
+    icon: BarChart3,
+    items: [
+      { title: "Sales Reports", url: "/analytics" },
+      { title: "Revenue Reports", url: "/analytics/revenue" },
+      { title: "Organizer Performance", url: "/analytics/organizers" },
+      { title: "Conversion Rate", url: "/analytics/conversion" },
+    ],
+  },
+  {
+    title: "Marketing",
+    url: "/marketing",
+    icon: Megaphone,
+    items: [
+      { title: "Promo Codes", url: "/marketing" },
+      { title: "Campaign Manager", url: "/marketing/campaigns" },
+      { title: "Push Notifications", url: "/marketing/notifications" },
+      { title: "Templates", url: "/marketing/templates" },
+    ],
+  },
+  {
+    title: "Security & Risk",
+    url: "/security",
+    icon: ShieldAlert,
+    items: [
+      { title: "Fraud Logs", url: "/security" },
+      { title: "IP Logs", url: "/security/ip-logs" },
+      { title: "Audit Logs", url: "/security/audit" },
+      { title: "Bot Protection", url: "/security/bot" },
+    ],
+  },
+  {
+    title: "System Settings",
+    url: "/settings",
+    icon: Settings,
+    items: [
+      { title: "Payment Gateway", url: "/settings" },
+      { title: "Tax & Currency", url: "/settings/tax" },
+      { title: "API Keys", url: "/settings/api" },
+      { title: "SEO Settings", url: "/settings/seo" },
+      { title: "Maintenance Mode", url: "/settings/maintenance" },
+    ],
+  },
+]
+
+export function AppSidebar() {
+  const pathname = usePathname()
+
+  return (
+    <Sidebar variant="sidebar" collapsible="icon">
+      <SidebarHeader className="h-16 flex items-center justify-center border-b border-sidebar-border/50">
+        <Link href="/" className="flex items-center gap-2 px-4 group-data-[collapsible=icon]:px-0">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent text-white font-bold">
+            TF
+          </div>
+          <span className="font-headline font-bold text-xl group-data-[collapsible=icon]:hidden">TicketFlow</span>
+        </Link>
+      </SidebarHeader>
+      <SidebarContent>
+        <SidebarGroup>
+          <SidebarGroupLabel className="text-sidebar-foreground/50">Navigation</SidebarGroupLabel>
+          <SidebarMenu>
+            {items.map((item) => (
+              <Collapsible key={item.title} asChild className="group/collapsible">
+                <SidebarMenuItem>
+                  <CollapsibleTrigger asChild>
+                    <SidebarMenuButton tooltip={item.title} isActive={pathname === item.url}>
+                      <item.icon />
+                      <span>{item.title}</span>
+                      <ChevronRight className="ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90" />
+                    </SidebarMenuButton>
+                  </CollapsibleTrigger>
+                  <CollapsibleContent>
+                    <SidebarMenuSub>
+                      {item.items?.map((subItem) => (
+                        <SidebarMenuSubItem key={subItem.title}>
+                          <SidebarMenuSubButton asChild isActive={pathname === subItem.url}>
+                            <Link href={subItem.url}>
+                              <span>{subItem.title}</span>
+                            </Link>
+                          </SidebarMenuSubButton>
+                        </SidebarMenuSubItem>
+                      ))}
+                    </SidebarMenuSub>
+                  </CollapsibleContent>
+                </SidebarMenuItem>
+              </Collapsible>
+            ))}
+          </SidebarMenu>
+        </SidebarGroup>
+      </SidebarContent>
+      <SidebarFooter className="border-t border-sidebar-border/50">
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton>
+              <UserCircle />
+              <span>Admin Profile</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+          <SidebarMenuItem>
+            <SidebarMenuButton className="text-red-400 hover:text-red-300">
+              <LogOut />
+              <span>Sign Out</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarFooter>
+    </Sidebar>
+  )
+}

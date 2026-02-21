@@ -1,0 +1,23 @@
+
+{
+  "placeholderImages": [
+    {
+      "id": "logo",
+      "description": "TicketFlow Logo",
+      "imageUrl": "https://picsum.photos/seed/ticketflow-logo/200/200",
+      "imageHint": "ticket logo"
+    },
+    {
+      "id": "event-1",
+      "description": "Music Concert",
+      "imageUrl": "https://picsum.photos/seed/event1/800/600",
+      "imageHint": "concert music"
+    },
+    {
+      "id": "event-2",
+      "description": "Tech Conference",
+      "imageUrl": "https://picsum.photos/seed/event2/800/600",
+      "imageHint": "tech conference"
+    }
+  ]
+}
