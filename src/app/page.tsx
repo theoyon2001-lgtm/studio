@@ -21,7 +21,9 @@ import {
   Download,
   MoreVertical,
   Activity,
-  Zap
+  Zap,
+  CheckCircle2,
+  Plus
 } from "lucide-react"
 import { 
   Area, 
@@ -38,6 +40,7 @@ import {
   Bar
 } from "recharts"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { useProfile } from "@/components/profile-provider"
 
 const revenueData = [
   { name: "Jan", total: 45000 },
@@ -57,6 +60,7 @@ const categoryData = [
 ]
 
 export default function Dashboard() {
+  const { adminName, profileImage } = useProfile()
   const [greeting, setGreeting] = useState("Good morning")
 
   useEffect(() => {
@@ -110,36 +114,38 @@ export default function Dashboard() {
 
   return (
     <DashboardShell>
-      <div className="flex flex-col gap-8 max-w-7xl mx-auto relative overflow-hidden">
-        {/* Decorative Colorful Shapes */}
-        <div className="absolute -top-24 -right-24 w-96 h-96 bg-primary/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute top-1/2 -left-48 w-[500px] h-[500px] bg-accent/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-24 right-1/4 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
-
-        {/* Header Section */}
-        <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 relative z-10">
-          <div className="space-y-1">
-            <div className="flex flex-col gap-0.5">
-              <h1 className="text-3xl font-extrabold font-headline tracking-tight text-[#2D1B69] leading-tight">
-                {greeting},
-              </h1>
-              <div className="flex items-center gap-2">
-                <h1 className="text-3xl font-extrabold font-headline tracking-tight text-[#2D1B69] leading-tight">
-                  Super Admin
-                </h1>
-                <Badge variant="outline" className="bg-emerald-50 text-emerald-700 border-emerald-200 gap-1 h-6">
-                  <div className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" /> Live
-                </Badge>
+      <div className="flex flex-col gap-8 max-w-7xl mx-auto">
+        {/* Header Section: Catchy & Personalized */}
+        <div className="flex flex-col md:flex-row justify-between items-end md:items-center gap-6 pb-2">
+          <div className="flex items-center gap-5">
+            <div className="relative group">
+              <div className="h-16 w-16 rounded-2xl overflow-hidden border-2 border-white shadow-lg ring-4 ring-primary/5">
+                <Avatar className="h-full w-full">
+                  <AvatarImage src={profileImage} alt={adminName} className="object-cover" />
+                  <AvatarFallback className="bg-primary text-white font-bold">{adminName.charAt(0)}</AvatarFallback>
+                </Avatar>
+              </div>
+              <div className="absolute -bottom-1 -right-1 h-5 w-5 bg-emerald-500 rounded-full border-2 border-white flex items-center justify-center shadow-sm">
+                <div className="h-1.5 w-1.5 rounded-full bg-white animate-pulse" />
               </div>
             </div>
-            <p className="text-muted-foreground mt-2">Ticket Kinun platform integrity is optimal. Snapshot of today's performance.</p>
+            <div>
+              <div className="flex items-center gap-2">
+                <h1 className="text-3xl font-black tracking-tight text-slate-900">{greeting}, {adminName.split(' ')[0]}!</h1>
+                <Badge className="bg-emerald-50 text-emerald-700 hover:bg-emerald-50 border-emerald-100 rounded-lg px-2 py-0 h-6 font-bold text-[10px] uppercase tracking-wider">
+                  <CheckCircle2 className="h-3 w-3 mr-1" /> All Systems Online
+                </Badge>
+              </div>
+              <p className="text-muted-foreground text-sm mt-1">Here is what is happening with Ticket Kinun today.</p>
+            </div>
           </div>
-          <div className="flex items-center gap-2 pt-2 md:pt-0">
-            <Button variant="outline" className="gap-2 border-slate-200 bg-white/50 backdrop-blur-sm">
-              <Download className="h-4 w-4 text-blue-500" /> Export Data
+          
+          <div className="flex items-center gap-3">
+            <Button variant="outline" className="rounded-xl h-11 px-5 border-slate-200 bg-white hover:bg-slate-50 font-bold text-slate-600">
+              <Download className="h-4 w-4 mr-2" /> Export
             </Button>
-            <Button className="bg-[#7C3AED] hover:bg-[#6D28D9] gap-2 shadow-lg shadow-purple-200 text-white font-bold">
-              <Zap className="h-4 w-4 fill-white text-amber-400" /> Rapid Actions
+            <Button className="rounded-xl h-11 px-6 bg-primary hover:bg-primary/90 text-white font-bold shadow-xl shadow-primary/20 border-b-4 border-primary/20 active:border-b-0 transition-all">
+              <Plus className="h-4 w-4 mr-2" /> Create Event
             </Button>
           </div>
         </div>
