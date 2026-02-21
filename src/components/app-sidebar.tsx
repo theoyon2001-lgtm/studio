@@ -121,8 +121,8 @@ const items = [
     url: "/marketing",
     icon: Megaphone,
     items: [
-      { title: "Promo Codes", url: "/marketing" },
-      { title: "Campaign Manager", url: "/marketing/campaigns" },
+      { title: "Promo Codes", url: "/marketing/promo-codes" },
+      { title: "Campaign Manager", url: "/marketing" },
       { title: "Push Notifications", url: "/marketing/notifications" },
       { title: "Templates", url: "/marketing/templates" },
     ],
@@ -173,7 +173,7 @@ export function AppSidebar() {
               <Collapsible key={item.title} asChild className="group/collapsible">
                 <SidebarMenuItem>
                   <CollapsibleTrigger asChild>
-                    <SidebarMenuButton tooltip={item.title} isActive={pathname === item.url}>
+                    <SidebarMenuButton tooltip={item.title} isActive={pathname === item.url || (item.items?.some(sub => pathname === sub.url))}>
                       <item.icon />
                       <span>{item.title}</span>
                       <ChevronRight className="ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90" />
