@@ -237,9 +237,11 @@ export function AppSidebar() {
       <SidebarFooter className="border-t border-sidebar-border/50">
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton>
-              <UserCircle className="text-blue-400" />
-              <span>Admin Profile</span>
+            <SidebarMenuButton asChild isActive={pathname === "/admin/profile"}>
+              <Link href="/admin/profile">
+                <UserCircle className="text-blue-400" />
+                <span>Admin Profile</span>
+              </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
           <SidebarMenuItem>
