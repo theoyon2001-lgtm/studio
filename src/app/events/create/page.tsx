@@ -1,7 +1,7 @@
 
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { DashboardShell } from "@/components/dashboard-shell"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card"
@@ -26,7 +26,8 @@ import {
   Loader2, 
   MapPin, 
   Save, 
-  Users 
+  Users,
+  Fingerprint
 } from "lucide-react"
 import Link from "next/link"
 import { useToast } from "@/hooks/use-toast"
@@ -37,6 +38,7 @@ export default function CreateEventPage() {
   const [loading, setLoading] = useState(false)
 
   const [formData, setFormData] = useState({
+    id: "",
     name: "",
     organizer: "",
     category: "",
@@ -49,6 +51,12 @@ export default function CreateEventPage() {
     totalSeats: "",
   })
 
+  // Auto-generate Event ID on component mount
+  useEffect(() => {
+    const generatedId = Math.floor(100000 + Math.random() * 900000).toString();
+    setFormData(prev => ({ ...prev, id: generatedId }));
+  }, []);
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     setLoading(true)
@@ -58,7 +66,7 @@ export default function CreateEventPage() {
       setLoading(false)
       toast({
         title: "Event Created Successfully!",
-        description: `${formData.name} has been added and is pending review.`,
+        description: `Event #${formData.id}: ${formData.name} has been added and is pending review.`,
       })
       router.push("/events")
     }, 1500)
@@ -89,8 +97,19 @@ export default function CreateEventPage() {
                 </div>
               </CardHeader>
               <CardContent className="grid gap-6 pt-6">
-                <div className="grid gap-4 md:grid-cols-2">
+                <div className="grid gap-4 md:grid-cols-3">
                   <div className="space-y-2">
+                    <Label htmlFor="id" className="flex items-center gap-2">
+                      <Fingerprint className="h-3 w-3" /> Event ID
+                    </Label>
+                    <Input 
+                      id="id" 
+                      value={formData.id}
+                      readOnly
+                      className="bg-slate-100 font-mono font-bold text-primary cursor-default"
+                    />
+                  </div>
+                  <div className="md:col-span-2 space-y-2">
                     <Label htmlFor="name">Event Name</Label>
                     <Input 
                       id="name" 
@@ -100,6 +119,9 @@ export default function CreateEventPage() {
                       onChange={(e) => setFormData({...formData, name: e.target.value})}
                     />
                   </div>
+                </div>
+
+                <div className="grid gap-4 md:grid-cols-2">
                   <div className="space-y-2">
                     <Label htmlFor="organizer">Organizer Name</Label>
                     <Input 
@@ -110,9 +132,6 @@ export default function CreateEventPage() {
                       onChange={(e) => setFormData({...formData, organizer: e.target.value})}
                     />
                   </div>
-                </div>
-
-                <div className="grid gap-4 md:grid-cols-2">
                   <div className="space-y-2">
                     <Label htmlFor="category">Category</Label>
                     <Select onValueChange={(v) => setFormData({...formData, category: v})} required>
@@ -129,19 +148,20 @@ export default function CreateEventPage() {
                       </SelectContent>
                     </Select>
                   </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="venue">Venue / Location</Label>
-                    <div className="relative">
-                      <MapPin className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                      <Input 
-                        id="venue" 
-                        placeholder="e.g. Madison Square Garden" 
-                        className="pl-9" 
-                        required 
-                        value={formData.venue}
-                        onChange={(e) => setFormData({...formData, venue: e.target.value})}
-                      />
-                    </div>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="venue">Venue / Location</Label>
+                  <div className="relative">
+                    <MapPin className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                    <Input 
+                      id="venue" 
+                      placeholder="e.g. Madison Square Garden" 
+                      className="pl-9" 
+                      required 
+                      value={formData.venue}
+                      onChange={(e) => setFormData({...formData, venue: e.target.value})}
+                    />
                   </div>
                 </div>
 
