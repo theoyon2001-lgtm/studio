@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useState } from "react"
@@ -96,7 +95,7 @@ export default function IPLogsPage() {
       <div className="flex flex-col gap-6 max-w-6xl mx-auto">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold font-headline tracking-tight text-primary">IP & Device Tracking</h1>
+            <h1 className="text-3xl font-bold font-headline tracking-tight text-primary">IP Logs</h1>
             <div className="flex items-center gap-2 mt-1">
               <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-100 font-bold uppercase text-[10px] tracking-widest">
                 Network Monitor
@@ -177,7 +176,7 @@ export default function IPLogsPage() {
                 <TableRow>
                   <TableHead>Access Identity</TableHead>
                   <TableHead>IP Address</TableHead>
-                  <TableHead>Device & OS</TableHead>
+                  <TableHead>Device &amp; OS</TableHead>
                   <TableHead>Geographic Location</TableHead>
                   <TableHead>Activity Timing</TableHead>
                   <TableHead className="text-right">Security</TableHead>

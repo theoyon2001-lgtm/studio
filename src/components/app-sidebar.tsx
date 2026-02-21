@@ -1,4 +1,3 @@
-
 "use client"
 
 import * as React from "react"
@@ -128,7 +127,7 @@ const items = [
     items: [
       { title: "Fraud Logs", url: "/security" },
       { title: "Suspicious Activity Logs", url: "/security/logs" },
-      { title: "IP & Device Tracking", url: "/security/ip-logs" },
+      { title: "IP Logs", url: "/security/ip-logs" },
       { title: "Administrative Audit Logs", url: "/security/audit" },
       { title: "Automatic Security Detection", url: "/security/bot" },
     ],
