@@ -142,7 +142,7 @@ const items = [
       { title: "Tax and currency", url: "/settings/api" },
       { title: "SEO", url: "/settings/seo" },
       { title: "Maintenance Mode", url: "/settings/maintenance" },
-      { title: "Manage third-party integrations:  SMS API  Email API  Payment API", url: "/settings/api-keys" },
+      { title: "API", url: "/settings/api-keys" },
       { title: "Backup Database", url: "/settings/backup" },
     ],
   },
