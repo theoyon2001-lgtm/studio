@@ -31,6 +31,7 @@ import {
 import Link from "next/link"
 import { useToast } from "@/hooks/use-toast"
 import { Checkbox } from "@/components/ui/checkbox"
+import { Badge } from "@/components/ui/badge"
 
 export default function CreateCustomRolePage() {
   const router = useRouter()
