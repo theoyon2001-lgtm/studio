@@ -239,8 +239,10 @@ export default function EventsPage() {
                     </TableCell>
                     <TableCell className="text-right">
                       <div className="flex justify-end gap-1">
-                        <Button variant="ghost" size="icon" className="h-8 w-8 text-slate-500" title="View Details">
-                          <Eye className="h-4 w-4" />
+                        <Button variant="ghost" size="icon" className="h-8 w-8 text-slate-500" title="View Details" asChild>
+                          <Link href={`/events/${event.id}`}>
+                            <Eye className="h-4 w-4" />
+                          </Link>
                         </Button>
                         <Button variant="ghost" size="icon" className="h-8 w-8 text-blue-500" title="Edit Event">
                           <Edit3 className="h-4 w-4" />
