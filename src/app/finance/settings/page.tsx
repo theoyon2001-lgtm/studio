@@ -54,16 +54,22 @@ export default function CommissionSettingsPage() {
   const { toast } = useToast()
   const [loading, setLoading] = useState(false)
   const [isDialogOpen, setIsDialogOpen] = useState(false)
+  const [eventSearch, setEventSearch] = useState("")
 
-  // Mock events for the dropdown
+  // Professional mock events with realistic 6-digit IDs
   const platformEvents = [
-    { id: "evt-1", name: "Tomorrowland 2024" },
-    { id: "evt-2", name: "Global Tech Summit" },
-    { id: "evt-3", name: "Indie Film Festival" },
-    { id: "evt-4", name: "Summer Food Expo" },
-    { id: "evt-5", name: "Rock Fest 2024" },
-    { id: "evt-6", name: "Yoga Workshop" },
+    { id: "482910", name: "Tomorrowland 2024" },
+    { id: "992102", name: "Global Tech Summit" },
+    { id: "110293", name: "Indie Film Festival" },
+    { id: "882104", name: "Summer Food Expo" },
+    { id: "552918", name: "Rock Fest 2024" },
+    { id: "662109", name: "Yoga Workshop" },
   ]
+
+  const filteredPlatformEvents = platformEvents.filter(evt => 
+    evt.name.toLowerCase().includes(eventSearch.toLowerCase()) || 
+    evt.id.includes(eventSearch)
+  )
 
   const [globalSettings, setGlobalSettings] = useState({
     model: "percentage", 
@@ -126,6 +132,7 @@ export default function CommissionSettingsPage() {
 
     setExceptions([override, ...exceptions])
     setIsDialogOpen(false)
+    setEventSearch("")
     setNewOverride({
       target: "",
       type: "event",
@@ -296,24 +303,48 @@ export default function CommissionSettingsPage() {
                         <DialogHeader>
                           <DialogTitle>Add Custom Commission Rule</DialogTitle>
                           <DialogDescription>
-                            Select an event and set its specific commission rate.
+                            Search by Event ID or Name to apply a specific commission rate.
                           </DialogDescription>
                         </DialogHeader>
                         <div className="grid gap-4 py-4">
                           <div className="grid gap-2">
                             <Label htmlFor="target">Target Event</Label>
-                            <Select 
-                              onValueChange={(v) => setNewOverride({...newOverride, target: v})}
-                            >
-                              <SelectTrigger>
-                                <SelectValue placeholder="Search and select event..." />
-                              </SelectTrigger>
-                              <SelectContent>
-                                {platformEvents.map((evt) => (
-                                  <SelectItem key={evt.id} value={evt.name}>{evt.name}</SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
+                            <div className="space-y-2">
+                              <div className="relative">
+                                <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                                <Input 
+                                  placeholder="Search by ID or Name..." 
+                                  className="pl-8 h-9 text-sm"
+                                  value={eventSearch}
+                                  onChange={(e) => setEventSearch(e.target.value)}
+                                />
+                              </div>
+                              <Select 
+                                onValueChange={(v) => {
+                                  setNewOverride({...newOverride, target: v})
+                                  setEventSearch("")
+                                }}
+                              >
+                                <SelectTrigger>
+                                  <SelectValue placeholder="Search and select event..." />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  {filteredPlatformEvents.map((evt) => (
+                                    <SelectItem key={evt.id} value={evt.name}>
+                                      <div className="flex items-center gap-2">
+                                        <span className="font-mono text-[10px] font-bold text-primary bg-blue-50 px-1 rounded">#{evt.id}</span>
+                                        <span>{evt.name}</span>
+                                      </div>
+                                    </SelectItem>
+                                  ))}
+                                  {filteredPlatformEvents.length === 0 && (
+                                    <div className="py-6 text-center text-xs text-muted-foreground italic">
+                                      No events found matching "{eventSearch}"
+                                    </div>
+                                  )}
+                                </SelectContent>
+                              </Select>
+                            </div>
                           </div>
                           <div className="grid gap-2">
                             <Label>Commission Model</Label>
