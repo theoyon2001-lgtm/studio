@@ -138,7 +138,7 @@ const items = [
     icon: Settings,
     items: [
       { title: "Payment Gateway", url: "/settings/tax" },
-      { title: "VAT percentage  Service charge total amount  Multi-currency support", url: "/settings/api" },
+      { title: "Tax and currency", url: "/settings/api" },
       { title: "Improve search engine visibility:  Meta title  Meta description  Sitemap  Open Graph tags", url: "/settings/seo" },
       { title: "Temporarily disable public access while allowing admin access.", url: "/settings/maintenance" },
       { title: "Manage third-party integrations:  SMS API  Email API  Payment API", url: "/settings/api-keys" },
