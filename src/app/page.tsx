@@ -120,19 +120,19 @@ export default function Dashboard() {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <h1 className="text-3xl font-extrabold font-headline tracking-tight text-primary">{greeting}, Super Admin</h1>
+              <h1 className="text-3xl font-extrabold font-headline tracking-tight text-[#2D1B69]">{greeting}, Super Admin</h1>
               <Badge variant="outline" className="bg-emerald-50 text-emerald-700 border-emerald-200 gap-1 h-6">
                 <div className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" /> Live
               </Badge>
             </div>
-            <p className="text-muted-foreground">Platform integrity is optimal. Here's a snapshot of today's performance.</p>
+            <p className="text-muted-foreground">Ticket Kinun platform integrity is optimal. Snapshot of today's performance.</p>
           </div>
           <div className="flex items-center gap-2">
             <Button variant="outline" className="gap-2 border-slate-200 bg-white/50 backdrop-blur-sm">
               <Download className="h-4 w-4 text-blue-500" /> Export Data
             </Button>
-            <Button className="bg-primary hover:bg-primary/90 gap-2 shadow-lg shadow-primary/20">
-              <Zap className="h-4 w-4 fill-white text-accent" /> Rapid Actions
+            <Button className="bg-[#7C3AED] hover:bg-[#6D28D9] gap-2 shadow-lg shadow-purple-200 text-white font-bold">
+              <Zap className="h-4 w-4 fill-white text-amber-400" /> Rapid Actions
             </Button>
           </div>
         </div>
@@ -186,8 +186,8 @@ export default function Dashboard() {
                   <AreaChart data={revenueData}>
                     <defs>
                       <linearGradient id="colorRevenue" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.15}/>
-                        <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0}/>
+                        <stop offset="5%" stopColor="#7C3AED" stopOpacity={0.15}/>
+                        <stop offset="95%" stopColor="#7C3AED" stopOpacity={0}/>
                       </linearGradient>
                     </defs>
                     <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f0f0f0" />
@@ -211,7 +211,7 @@ export default function Dashboard() {
                     <Area 
                       type="monotone" 
                       dataKey="total" 
-                      stroke="hsl(var(--primary))" 
+                      stroke="#7C3AED" 
                       fillOpacity={1} 
                       fill="url(#colorRevenue)" 
                       strokeWidth={3}
@@ -303,22 +303,22 @@ export default function Dashboard() {
             </CardContent>
           </Card>
 
-          <Card className="lg:col-span-2 border-none shadow-sm bg-primary text-white overflow-hidden group">
+          <Card className="lg:col-span-2 border-none shadow-sm bg-[#2D1B69] text-white overflow-hidden group">
             <div className="absolute -top-12 -right-12 w-48 h-48 bg-accent/20 rounded-full blur-2xl group-hover:bg-accent/30 transition-colors" />
             <CardHeader className="relative z-10">
               <div className="flex items-center gap-2 mb-1">
-                <Sparkles className="h-5 w-5 text-accent fill-accent" />
+                <Sparkles className="h-5 w-5 text-amber-400 fill-amber-400" />
                 <CardTitle className="text-lg">Intelligence Insights</CardTitle>
               </div>
               <CardDescription className="text-blue-100/70">Synthesized strategy based on live data.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-6 relative z-10">
               <div className="bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/10 hover:bg-white/15 transition-colors">
-                <h4 className="text-xs font-bold uppercase tracking-widest text-accent mb-2 flex items-center gap-2">
+                <h4 className="text-xs font-bold uppercase tracking-widest text-amber-400 mb-2 flex items-center gap-2">
                   <TrendingUp className="h-3 w-3" /> High Potential
                 </h4>
                 <p className="text-sm leading-relaxed">
-                  "Tomorrowland 2024" is trending at <span className="font-bold text-accent">98% velocity</span>. Consider opening additional waitlist slots.
+                  "Tomorrowland 2024" is trending at <span className="font-bold text-amber-400">98% velocity</span>. Consider opening additional waitlist slots.
                 </p>
               </div>
               <div className="bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/10 hover:bg-white/15 transition-colors">
@@ -331,7 +331,7 @@ export default function Dashboard() {
               </div>
             </CardContent>
             <CardFooter className="relative z-10">
-              <Button variant="secondary" className="w-full font-bold h-11 bg-white hover:bg-white/90 text-primary shadow-lg shadow-black/10">
+              <Button variant="secondary" className="w-full font-bold h-11 bg-white hover:bg-white/90 text-[#2D1B69] shadow-lg shadow-black/10">
                 Run Strategic Audit
               </Button>
             </CardFooter>

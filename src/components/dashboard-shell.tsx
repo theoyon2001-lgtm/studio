@@ -26,7 +26,7 @@ export function DashboardShell({ children }: DashboardShellProps) {
               <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
               <Input
                 type="search"
-                placeholder="Search events, users, or reports..."
+                placeholder="Search events, users, or financial logs..."
                 className="pl-8 h-9 bg-slate-50"
               />
             </div>
@@ -39,10 +39,10 @@ export function DashboardShell({ children }: DashboardShellProps) {
             <div className="flex items-center gap-3">
               <div className="text-right hidden sm:block">
                 <p className="text-sm font-medium leading-none">Super Admin</p>
-                <p className="text-xs text-muted-foreground">admin@ticketflow.com</p>
+                <p className="text-xs text-muted-foreground">admin@ticketkinun.com</p>
               </div>
-              <Button variant="ghost" size="icon" className="rounded-full bg-slate-100">
-                <User className="h-5 w-5" />
+              <Button variant="ghost" size="icon" className="rounded-full bg-slate-100 border border-slate-200">
+                <User className="h-5 w-5 text-slate-600" />
               </Button>
             </div>
           </div>

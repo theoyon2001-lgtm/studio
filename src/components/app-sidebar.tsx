@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -37,6 +38,7 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible"
+import { cn } from "@/lib/utils"
 
 const items = [
   {
@@ -146,7 +148,7 @@ const items = [
     icon: Settings,
     iconColor: "text-slate-400",
     items: [
-      { title: "Payment Gateway", url: "/settings/tax" },
+      { title: "Payment Provider", url: "/settings/tax" },
       { title: "Tax and currency", url: "/settings/api" },
       { title: "SEO", url: "/settings/seo" },
       { title: "Maintenance Mode", url: "/settings/maintenance" },
@@ -156,17 +158,48 @@ const items = [
   },
 ]
 
+function Logo({ className }: { className?: string }) {
+  return (
+    <div className={cn("flex items-center gap-3", className)}>
+      <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white shadow-sm ring-1 ring-slate-200">
+        <div className="absolute inset-0 rounded-full border-[1.5px] border-transparent bg-gradient-to-tr from-[#2D1B69] via-[#7C3AED] to-[#F59E0B] opacity-80" style={{ padding: '1px', backgroundClip: 'content-box, border-box', backgroundImage: 'linear-gradient(white, white), linear-gradient(to top right, #2D1B69, #7C3AED, #F59E0B)' }} />
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="h-5 w-5 text-[#2D1B69] -rotate-[15deg] relative z-10"
+        >
+          <path d="M2 9V5.25A2.25 2.25 0 0 1 4.25 3h15.5A2.25 2.25 0 0 1 22 5.25V9" />
+          <path d="M22 15v3.75A2.25 2.25 0 0 1 19.75 21H4.25A2.25 2.25 0 0 1 2 18.75V15" />
+          <path d="M2 12a3 3 0 0 0 3-3V9" />
+          <path d="M2 15a3 3 0 0 1 3-3" />
+          <path d="M22 9a3 3 0 0 1-3 3" />
+          <path d="M22 12a3 3 0 0 0-3 3" />
+          <rect x="9" y="7" width="6" height="10" rx="1" fill="#2D1B69" fillOpacity="0.1" />
+          <path d="M11 10h2" strokeWidth="1.5" />
+          <path d="M11 12h2" strokeWidth="1.5" />
+          <path d="M11 14h2" strokeWidth="1.5" />
+        </svg>
+      </div>
+      <div className="flex flex-col leading-[1.1] group-data-[collapsible=icon]:hidden">
+        <span className="text-lg font-black tracking-tight text-[#2D1B69]">Ticket</span>
+        <span className="text-lg font-black tracking-tight text-[#2D1B69]">Kinun</span>
+      </div>
+    </div>
+  )
+}
+
 export function AppSidebar() {
   const pathname = usePathname()
 
   return (
     <Sidebar variant="sidebar" collapsible="icon">
-      <SidebarHeader className="h-16 flex items-center justify-center border-b border-sidebar-border/50">
-        <Link href="/" className="flex items-center gap-2 px-4 group-data-[collapsible=icon]:px-0">
-          <span className="font-headline font-bold text-xl group-data-[collapsible=icon]:flex group-data-[collapsible=icon]:h-8 group-data-[collapsible=icon]:w-8 group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:bg-accent group-data-[collapsible=icon]:text-white group-data-[collapsible=icon]:rounded-lg group-data-[collapsible=icon]:text-sm">
-            <span className="group-data-[collapsible=icon]:hidden">TicketFlow</span>
-            <span className="hidden group-data-[collapsible=icon]:block">TF</span>
-          </span>
+      <SidebarHeader className="h-20 flex items-center justify-center border-b border-sidebar-border/50 px-4">
+        <Link href="/" className="flex items-center w-full">
+          <Logo />
         </Link>
       </SidebarHeader>
       <SidebarContent>
