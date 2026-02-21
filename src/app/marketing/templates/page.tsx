@@ -51,6 +51,29 @@ import {
 } from "@/components/ui/dialog"
 import { generateMarketingContent } from "@/ai/flows/marketing-content-flow"
 
+const TEMPLATE_CATEGORIES = [
+  "Ticket Confirmation",
+  "Refund Confirmation",
+  "Registration Closure Notice",
+  "Payment Confirmation",
+  "Payment Failed Notification",
+  "Event Reminder",
+  "Event Rescheduled Notice",
+  "Event Cancellation Notice",
+  "Invoice Notification",
+  "Account Verification",
+  "Password Reset",
+  "Welcome Email",
+  "Promotional Offer Announcement",
+  "Early Bird Offer Notice",
+  "Seat Upgrade Notification",
+  "Waitlist Confirmation",
+  "Organizer Approval Notification",
+  "Support Ticket Acknowledgment",
+  "Feedback Request",
+  "Thank You Message"
+]
+
 export default function MarketingTemplatesPage() {
   const { toast } = useToast()
   const [searchTerm, setSearchTerm] = useState("")
@@ -77,7 +100,7 @@ export default function MarketingTemplatesPage() {
     { 
       id: "TPL-003", 
       name: "Reg. Closure Notice - Urgent", 
-      type: "Registration Closure", 
+      type: "Registration Closure Notice", 
       lang: "EN", 
       updated: "3 days ago",
       status: "Draft" 
@@ -140,7 +163,9 @@ export default function MarketingTemplatesPage() {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <h1 className="text-3xl font-bold font-headline tracking-tight text-primary">Content Templates</h1>
-            <p className="text-muted-foreground text-sm">Create and manage reusable messaging for ticket confirmations, refunds, and notices.</p>
+            <p className="text-muted-foreground text-sm leading-relaxed max-w-4xl">
+              Create reusable templates for: {TEMPLATE_CATEGORIES.join(", ")}.
+            </p>
           </div>
           <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
             <DialogTrigger asChild>
@@ -174,10 +199,9 @@ export default function MarketingTemplatesPage() {
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="Ticket Confirmation">Ticket Confirmation</SelectItem>
-                        <SelectItem value="Refund Confirmation">Refund Confirmation</SelectItem>
-                        <SelectItem value="Registration Closure">Registration Closure Notice</SelectItem>
-                        <SelectItem value="General Notice">General Notice</SelectItem>
+                        {TEMPLATE_CATEGORIES.map((cat) => (
+                          <SelectItem key={cat} value={cat}>{cat}</SelectItem>
+                        ))}
                       </SelectContent>
                     </Select>
                   </div>
