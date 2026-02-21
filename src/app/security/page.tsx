@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState } from "react"
@@ -56,7 +57,7 @@ export default function SecurityRisk() {
       <div className="flex flex-col gap-6 max-w-6xl mx-auto">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold font-headline tracking-tight text-primary">Suspicious Activity Monitor</h1>
+            <h1 className="text-3xl font-bold font-headline tracking-tight text-primary">Fraud Logs</h1>
             <p className="text-muted-foreground">AI-driven fraud detection and behavioral risk profiling.</p>
           </div>
           <div className="flex items-center gap-2">

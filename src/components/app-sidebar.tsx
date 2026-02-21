@@ -105,9 +105,9 @@ const items = [
     icon: BarChart3,
     items: [
       { title: "Sales Reports", url: "/analytics" },
-      { title: "Gross revenue  Net revenue  Commission breakdown", url: "/analytics/revenue" },
-      { title: "Total events created  Total ticket sales  Refund ratio  Performance rating", url: "/analytics/organizers" },
-      { title: "Purpose: Measure performance efficiency.  Calculated From:  Total website visitors  Number of ticket purchases  Helps understand marketing effectiveness.", url: "/analytics/conversion" },
+      { title: "Revenue Analytics", url: "/analytics/revenue" },
+      { title: "Organizer Performance", url: "/analytics/organizers" },
+      { title: "Conversion Analytics", url: "/analytics/conversion" },
     ],
   },
   {
@@ -115,10 +115,10 @@ const items = [
     url: "/marketing",
     icon: Megaphone,
     items: [
-      { title: "Create and manage discount codes:  Fixed discount  Percentage discount  Event-specific coupon  Expiry date control", url: "/marketing/promo-codes" },
-      { title: "Launch marketing campaigns:  Email campaigns  SMS campaigns  Push notification campaigns  Target by segmentation", url: "/marketing" },
-      { title: "Send real-time alerts:  Upcoming event reminder  Price drop alert  Registration closing soon", url: "/marketing/notifications" },
-      { title: "Create reusable templates for: Ticket Confirmation Refund Confirmation Registration Closure Notice Payment Confirmation Payment Failed Notification Event Reminder Event Rescheduled Notice Event Cancellation Notice Invoice Notification Account Verification Password Reset Welcome Email Promotional Offer Announcement Early Bird Offer Notice Seat Upgrade Notification Waitlist Confirmation Organizer Approval Notification Support Ticket Acknowledgment Feedback Request Thank You Message", url: "/marketing/templates" },
+      { title: "Promo Codes", url: "/marketing/promo-codes" },
+      { title: "Campaign Manager", url: "/marketing" },
+      { title: "Push Notifications", url: "/marketing/notifications" },
+      { title: "Content Templates", url: "/marketing/templates" },
     ],
   },
   {
@@ -126,11 +126,11 @@ const items = [
     url: "/security",
     icon: ShieldAlert,
     items: [
-      { title: "Suspicious Activity Monitor", url: "/security" },
-      { title: "Detect suspicious activity:  Multiple failed payments  Unusual bulk purchases  Bot-like behavior", url: "/security/logs" },
-      { title: "Track:  Login IP  Device usage  Location data", url: "/security/ip-logs" },
-      { title: "Track admin-level actions:  Who edited events  Who approved payouts  Who changed commission rules", url: "/security/audit" },
-      { title: "Automatic detection of:  Rapid ticket booking  Duplicate accounts  Abnormal refund requests", url: "/security/bot" },
+      { title: "Fraud Logs", url: "/security" },
+      { title: "Suspicious Activity Logs", url: "/security/logs" },
+      { title: "IP & Device Tracking", url: "/security/ip-logs" },
+      { title: "Administrative Audit Logs", url: "/security/audit" },
+      { title: "Automatic Security Detection", url: "/security/bot" },
     ],
   },
   {
