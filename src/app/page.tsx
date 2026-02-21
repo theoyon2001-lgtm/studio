@@ -117,17 +117,24 @@ export default function Dashboard() {
         <div className="absolute -bottom-24 right-1/4 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
 
         {/* Header Section */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10">
+        <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 relative z-10">
           <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <h1 className="text-3xl font-extrabold font-headline tracking-tight text-[#2D1B69]">{greeting}, Super Admin</h1>
-              <Badge variant="outline" className="bg-emerald-50 text-emerald-700 border-emerald-200 gap-1 h-6">
-                <div className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" /> Live
-              </Badge>
+            <div className="flex flex-col gap-0.5">
+              <h1 className="text-3xl font-extrabold font-headline tracking-tight text-[#2D1B69] leading-tight">
+                {greeting},
+              </h1>
+              <div className="flex items-center gap-2">
+                <h1 className="text-3xl font-extrabold font-headline tracking-tight text-[#2D1B69] leading-tight">
+                  Super Admin
+                </h1>
+                <Badge variant="outline" className="bg-emerald-50 text-emerald-700 border-emerald-200 gap-1 h-6">
+                  <div className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" /> Live
+                </Badge>
+              </div>
             </div>
-            <p className="text-muted-foreground">Ticket Kinun platform integrity is optimal. Snapshot of today's performance.</p>
+            <p className="text-muted-foreground mt-2">Ticket Kinun platform integrity is optimal. Snapshot of today's performance.</p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 pt-2 md:pt-0">
             <Button variant="outline" className="gap-2 border-slate-200 bg-white/50 backdrop-blur-sm">
               <Download className="h-4 w-4 text-blue-500" /> Export Data
             </Button>
