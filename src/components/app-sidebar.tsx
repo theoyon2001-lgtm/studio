@@ -58,7 +58,6 @@ const items = [
       { title: "All Users", url: "/users" },
       { title: "List and details of all company managers", url: "/users/managers" },
       { title: "Organizers", url: "/users/organizers" },
-      { title: "List of regular users/customers", url: "/users/customers" },
       { title: "Role & Permission", url: "/users/permissions" },
     ],
   },
