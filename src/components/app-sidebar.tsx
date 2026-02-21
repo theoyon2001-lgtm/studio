@@ -1,4 +1,3 @@
-
 "use client"
 
 import * as React from "react"
@@ -16,13 +15,7 @@ import {
   Settings,
   ChevronRight,
   LogOut,
-  UserCircle,
-  Building2,
-  CalendarDays,
-  ShieldCheck,
-  AlertTriangle,
-  History,
-  HardDrive
+  UserCircle
 } from "lucide-react"
 
 import {
@@ -111,9 +104,9 @@ const items = [
     icon: BarChart3,
     items: [
       { title: "Sales Reports", url: "/analytics" },
-      { title: "Revenue Reports", url: "/analytics/revenue" },
-      { title: "Organizer Performance", url: "/analytics/organizers" },
-      { title: "Conversion Rate", url: "/analytics/conversion" },
+      { title: "Gross revenue  Net revenue  Commission breakdown", url: "/analytics/revenue" },
+      { title: "Total events created  Total ticket sales  Refund ratio  Performance rating", url: "/analytics/organizers" },
+      { title: "Purpose: Measure performance efficiency.  Calculated From:  Total website visitors  Number of ticket purchases  Helps understand marketing effectiveness.", url: "/analytics/conversion" },
     ],
   },
   {
@@ -121,10 +114,10 @@ const items = [
     url: "/marketing",
     icon: Megaphone,
     items: [
-      { title: "Promo Codes", url: "/marketing/promo-codes" },
-      { title: "Campaign Manager", url: "/marketing" },
-      { title: "Push Notifications", url: "/marketing/notifications" },
-      { title: "Templates", url: "/marketing/templates" },
+      { title: "Create and manage discount codes:  Fixed discount  Percentage discount  Event-specific coupon  Expiry date control", url: "/marketing/promo-codes" },
+      { title: "Launch marketing campaigns:  Email campaigns  SMS campaigns  Push notification campaigns  Target by segmentation", url: "/marketing" },
+      { title: "Send real-time alerts:  Upcoming event reminder  Price drop alert  Registration closing soon", url: "/marketing/notifications" },
+      { title: "Create reusable templates for: Ticket Confirmation Refund Confirmation Registration Closure Notice Payment Confirmation Payment Failed Notification Event Reminder Event Rescheduled Notice Event Cancellation Notice Invoice Notification Account Verification Password Reset Welcome Email Promotional Offer Announcement Early Bird Offer Notice Seat Upgrade Notification Waitlist Confirmation Organizer Approval Notification Support Ticket Acknowledgment Feedback Request Thank You Message", url: "/marketing/templates" },
     ],
   },
   {
@@ -132,10 +125,11 @@ const items = [
     url: "/security",
     icon: ShieldAlert,
     items: [
-      { title: "Fraud Logs", url: "/security" },
-      { title: "Track: Login IP Device usage Location data", url: "/security/ip-logs" },
-      { title: "Track admin-level actions: Who edited events Who approved payouts Who changed commission rules", url: "/security/audit" },
-      { title: "System defense tools: CAPTCHA Rate limiting Automatic blocking", url: "/security/bot" },
+      { title: "Suspicious Activity Monitor", url: "/security" },
+      { title: "Detect suspicious activity:  Multiple failed payments  Unusual bulk purchases  Bot-like behavior", url: "/security/logs" },
+      { title: "Track:  Login IP  Device usage  Location data", url: "/security/ip-logs" },
+      { title: "Track admin-level actions:  Who edited events  Who approved payouts  Who changed commission rules", url: "/security/audit" },
+      { title: "System defense tools:  CAPTCHA  Rate limiting  Automatic blocking", url: "/security/bot" },
     ],
   },
   {
