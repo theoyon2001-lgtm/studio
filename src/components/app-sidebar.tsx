@@ -134,7 +134,7 @@ const items = [
     items: [
       { title: "Fraud Logs", url: "/security" },
       { title: "Track: Login IP Device usage Location data", url: "/security/ip-logs" },
-      { title: "Audit Logs", url: "/security/audit" },
+      { title: "Track admin-level actions: Who edited events Who approved payouts Who changed commission rules", url: "/security/audit" },
       { title: "Bot Protection", url: "/security/bot" },
     ],
   },
