@@ -13,7 +13,7 @@ import {
   Plus, 
   Search, 
   Eye, 
-  Settings2, 
+  Edit3, 
   Trash2, 
   ArrowUp, 
   ArrowDown,
@@ -97,8 +97,8 @@ export default function FeaturedEventsPage() {
 
   const handleEdit = (name: string) => {
     toast({
-      title: "Settings Opened",
-      description: `Modifying display configurations for ${name}.`,
+      title: "Edit Mode Active",
+      description: `Opening configuration editor for ${name}.`,
     })
   }
 
@@ -271,11 +271,11 @@ export default function FeaturedEventsPage() {
                     <Button 
                       variant="ghost" 
                       size="icon" 
-                      title="Edit Settings" 
+                      title="Edit Event" 
                       className="h-10 w-10 text-slate-400 hover:text-blue-600 hover:bg-blue-50"
                       onClick={() => handleEdit(event.name)}
                     >
-                      <Settings2 className="h-5 w-5" />
+                      <Edit3 className="h-5 w-5" />
                     </Button>
                     <Button 
                       variant="ghost" 
