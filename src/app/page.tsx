@@ -130,13 +130,18 @@ export default function Dashboard() {
               </div>
             </div>
             <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-3xl font-black tracking-tight text-slate-900">{greeting}, {adminName.split(' ')[0]}!</h1>
-                <Badge className="bg-emerald-50 text-emerald-700 hover:bg-emerald-50 border-emerald-100 rounded-lg px-2 py-0 h-6 font-bold text-[10px] uppercase tracking-wider">
-                  <CheckCircle2 className="h-3 w-3 mr-1" /> All Systems Online
-                </Badge>
+              <div className="flex flex-col gap-0">
+                <span className="text-sm font-semibold text-slate-500 mb-[-4px] tracking-wide">{greeting},</span>
+                <div className="flex items-center gap-3">
+                  <h1 className="text-4xl font-black tracking-tight bg-gradient-to-r from-slate-900 via-slate-800 to-primary bg-clip-text text-transparent">
+                    {adminName.split(' ')[0]}!
+                  </h1>
+                  <Badge className="bg-emerald-50 text-emerald-700 hover:bg-emerald-50 border-emerald-100 rounded-lg px-2 py-0 h-6 font-bold text-[10px] uppercase tracking-wider">
+                    <CheckCircle2 className="h-3 w-3 mr-1" /> ALL SYSTEMS ONLINE
+                  </Badge>
+                </div>
               </div>
-              <p className="text-muted-foreground text-sm mt-1">Here is what is happening with Ticket Kinun today.</p>
+              <p className="text-muted-foreground text-xs mt-1.5 font-medium italic">Here is what is happening with Ticket Kinun today.</p>
             </div>
           </div>
           
