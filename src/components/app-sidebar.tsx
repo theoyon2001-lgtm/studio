@@ -1,4 +1,3 @@
-
 "use client"
 
 import * as React from "react"
@@ -16,8 +15,7 @@ import {
   Settings,
   ChevronRight,
   LogOut,
-  UserCircle,
-  Building2
+  UserCircle
 } from "lucide-react"
 
 import {
@@ -165,10 +163,10 @@ export function AppSidebar() {
     <Sidebar variant="sidebar" collapsible="icon">
       <SidebarHeader className="h-16 flex items-center justify-center border-b border-sidebar-border/50">
         <Link href="/" className="flex items-center gap-2 px-4 group-data-[collapsible=icon]:px-0">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent text-white font-bold">
-            TF
-          </div>
-          <span className="font-headline font-bold text-xl group-data-[collapsible=icon]:hidden">TicketFlow</span>
+          <span className="font-headline font-bold text-xl group-data-[collapsible=icon]:flex group-data-[collapsible=icon]:h-8 group-data-[collapsible=icon]:w-8 group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:bg-accent group-data-[collapsible=icon]:text-white group-data-[collapsible=icon]:rounded-lg group-data-[collapsible=icon]:text-sm">
+            <span className="group-data-[collapsible=icon]:hidden">TicketFlow</span>
+            <span className="hidden group-data-[collapsible=icon]:block">TF</span>
+          </span>
         </Link>
       </SidebarHeader>
       <SidebarContent>
