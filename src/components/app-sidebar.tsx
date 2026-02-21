@@ -140,7 +140,7 @@ const items = [
     items: [
       { title: "Payment Gateway", url: "/settings" },
       { title: "Configure payment providers:  SSLCommerz  uddokta pay  bKash", url: "/settings/tax" },
-      { title: "API Keys", url: "/settings/api" },
+      { title: "VAT percentage  Service charge  Multi-currency support", url: "/settings/api" },
       { title: "SEO Settings", url: "/settings/seo" },
       { title: "Maintenance Mode", url: "/settings/maintenance" },
     ],
