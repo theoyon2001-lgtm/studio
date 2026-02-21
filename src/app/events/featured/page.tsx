@@ -20,7 +20,7 @@ import {
   LayoutGrid,
   Sparkles,
   Info,
-  GripVertical
+  CheckCircle2
 } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
@@ -65,12 +65,40 @@ export default function FeaturedEventsPage() {
     },
   ])
 
+  const handleAdd = () => {
+    const newId = (Math.random() * 1000).toFixed(0);
+    const newEvent = {
+      id: newId,
+      name: "Dynamic Spotlight Event",
+      organizer: "Internal Partner",
+      priority: featuredEvents.length + 1,
+      date: "TBD",
+      image: `https://picsum.photos/seed/newfeat${newId}/800/600`,
+      status: "Approved",
+      impressions: "0",
+      ctr: "0.0%"
+    };
+    setFeaturedEvents([...featuredEvents, newEvent]);
+    toast({
+      title: "Success",
+      description: "A new event has been added to the featured highlights.",
+      className: "bg-emerald-50 border-emerald-200 text-emerald-900",
+    });
+  }
+
   const handleRemove = (id: string, name: string) => {
     setFeaturedEvents(prev => prev.filter(event => event.id !== id))
     toast({
       title: "Removed from Featured",
       description: `${name} will no longer be highlighted on the front page.`,
       variant: "destructive",
+    })
+  }
+
+  const handleEdit = (name: string) => {
+    toast({
+      title: "Settings Opened",
+      description: `Modifying display configurations for ${name}.`,
     })
   }
 
@@ -81,6 +109,10 @@ export default function FeaturedEventsPage() {
     newEvents[index] = newEvents[index - 1]
     newEvents[index - 1] = temp
     setFeaturedEvents(newEvents)
+    toast({
+      title: "Priority Updated",
+      description: "The display order has been adjusted.",
+    })
   }
 
   const handleMoveDown = (index: number) => {
@@ -90,6 +122,10 @@ export default function FeaturedEventsPage() {
     newEvents[index] = newEvents[index + 1]
     newEvents[index + 1] = temp
     setFeaturedEvents(newEvents)
+    toast({
+      title: "Priority Updated",
+      description: "The display order has been adjusted.",
+    })
   }
 
   return (
@@ -105,7 +141,10 @@ export default function FeaturedEventsPage() {
             </div>
             <p className="text-muted-foreground text-sm">Organize and prioritize the main attractions on your front page.</p>
           </div>
-          <Button className="bg-primary hover:bg-primary/90 text-white font-bold h-11 px-6 shadow-lg shadow-primary/20">
+          <Button 
+            className="bg-primary hover:bg-primary/90 text-white font-bold h-11 px-6 shadow-lg shadow-primary/20"
+            onClick={handleAdd}
+          >
             <Plus className="h-4 w-4 mr-2" /> Feature New Event
           </Button>
         </div>
@@ -229,7 +268,13 @@ export default function FeaturedEventsPage() {
                         <Eye className="h-5 w-5" />
                       </Link>
                     </Button>
-                    <Button variant="ghost" size="icon" title="Edit Settings" className="h-10 w-10 text-slate-400 hover:text-blue-600 hover:bg-blue-50">
+                    <Button 
+                      variant="ghost" 
+                      size="icon" 
+                      title="Edit Settings" 
+                      className="h-10 w-10 text-slate-400 hover:text-blue-600 hover:bg-blue-50"
+                      onClick={() => handleEdit(event.name)}
+                    >
                       <Settings2 className="h-5 w-5" />
                     </Button>
                     <Button 
@@ -253,7 +298,7 @@ export default function FeaturedEventsPage() {
                 <p className="text-sm text-muted-foreground max-w-xs mt-2">
                   Highlight your best events to boost sales and platform visibility.
                 </p>
-                <Button className="mt-6 bg-primary font-bold">
+                <Button className="mt-6 bg-primary font-bold" onClick={handleAdd}>
                   Start Featuring Events
                 </Button>
               </div>
