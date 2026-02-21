@@ -173,9 +173,6 @@ export default function Dashboard() {
                 <h1 className="text-4xl font-black tracking-tight bg-gradient-to-br from-[#1e1b4b] via-[#2D1B69] to-[#4c1d95] bg-clip-text text-transparent drop-shadow-[0_0_15px_rgba(139,92,246,0.4)] whitespace-nowrap">
                   {greeting}, {adminName}
                 </h1>
-                <Badge className="bg-emerald-50 text-emerald-700 hover:bg-emerald-50 border-emerald-100 rounded-lg px-2 py-0 h-6 font-bold text-[10px] uppercase tracking-wider shrink-0">
-                  <CheckCircle2 className="h-3 w-3 mr-1" /> ALL SYSTEMS ONLINE
-                </Badge>
               </div>
               <p className="text-muted-foreground text-xs mt-1.5 font-medium italic">Here is what is happening with Ticket Kinun today.</p>
             </div>
