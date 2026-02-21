@@ -82,18 +82,18 @@ export default function UserManagement() {
   )
 
   const handleToggleStatus = (id: string) => {
-    setUsers(prev => prev.map(user => {
-      if (user.id === id) {
-        const newStatus = user.status === "Active" ? "Suspended" : "Active"
-        toast({
-          title: "Status Updated",
-          description: `${user.name} is now ${newStatus}.`,
-          variant: newStatus === "Suspended" ? "destructive" : "default"
-        })
-        return { ...user, status: newStatus }
-      }
-      return user
-    }))
+    const user = users.find(u => u.id === id);
+    if (!user) return;
+
+    const newStatus = user.status === "Active" ? "Suspended" : "Active";
+    
+    setUsers(prev => prev.map(u => u.id === id ? { ...u, status: newStatus } : u));
+    
+    toast({
+      title: "Status Updated",
+      description: `${user.name} is now ${newStatus}.`,
+      variant: newStatus === "Suspended" ? "destructive" : "default"
+    });
   }
 
   const handleDeleteUser = (id: string) => {
