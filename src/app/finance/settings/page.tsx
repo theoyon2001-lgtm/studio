@@ -40,10 +40,20 @@ import {
   Calendar,
   Zap
 } from "lucide-react"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog"
 
 export default function CommissionSettingsPage() {
   const { toast } = useToast()
   const [loading, setLoading] = useState(false)
+  const [isDialogOpen, setIsDialogOpen] = useState(false)
 
   const [globalSettings, setGlobalSettings] = useState({
     model: "percentage", // percentage, fixed, hybrid
@@ -58,6 +68,13 @@ export default function CommissionSettingsPage() {
     { id: "3", name: "Non-Profit Galas", type: "category", rule: "Reduced (2%)", status: "Active" },
     { id: "4", name: "Community Workshops", type: "event", rule: "Free", status: "Active" },
   ])
+
+  const [newOverride, setNewOverride] = useState({
+    target: "",
+    type: "event",
+    valueType: "free",
+    value: ""
+  })
 
   const handleSave = () => {
     setLoading(true)
@@ -77,6 +94,39 @@ export default function CommissionSettingsPage() {
       title: "Exception Removed",
       description: "Standard global rates will now apply to this entity.",
       variant: "destructive"
+    })
+  }
+
+  const handleAddOverride = () => {
+    let rule = ""
+    if (newOverride.valueType === "free") {
+      rule = "Free"
+    } else if (newOverride.valueType === "percentage") {
+      rule = `Custom (${newOverride.value}%)`
+    } else {
+      rule = `Custom ($${newOverride.value})`
+    }
+
+    const override = {
+      id: Math.random().toString(36).substr(2, 9),
+      name: newOverride.target,
+      type: newOverride.type,
+      rule: rule,
+      status: "Active"
+    }
+
+    setExceptions([override, ...exceptions])
+    setIsDialogOpen(false)
+    setNewOverride({
+      target: "",
+      type: "event",
+      valueType: "free",
+      value: ""
+    })
+    toast({
+      title: "Override Applied",
+      description: `${newOverride.target} now has a custom commission rule.`,
+      className: "bg-emerald-50 border-emerald-200 text-emerald-900",
     })
   }
 
@@ -227,9 +277,77 @@ export default function CommissionSettingsPage() {
                     <CardDescription>Custom commission amounts for any specific event.</CardDescription>
                   </div>
                   <div className="flex gap-2">
-                    <Button variant="outline" size="sm" className="gap-2">
-                      <Plus className="h-4 w-4" /> Add Event Override
-                    </Button>
+                    <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+                      <DialogTrigger asChild>
+                        <Button variant="outline" size="sm" className="gap-2">
+                          <Plus className="h-4 w-4" /> Add Event Override
+                        </Button>
+                      </DialogTrigger>
+                      <DialogContent className="sm:max-w-[425px]">
+                        <DialogHeader>
+                          <DialogTitle>Add Custom Commission Rule</DialogTitle>
+                          <DialogDescription>
+                            Set any commission amount for any event, or make it free.
+                          </DialogDescription>
+                        </DialogHeader>
+                        <div className="grid gap-4 py-4">
+                          <div className="grid gap-2">
+                            <Label htmlFor="target">Event or Category Name</Label>
+                            <Input 
+                              id="target" 
+                              placeholder="e.g. Science Fair 2024" 
+                              value={newOverride.target}
+                              onChange={(e) => setNewOverride({...newOverride, target: e.target.value})}
+                            />
+                          </div>
+                          <div className="grid gap-2">
+                            <Label>Override Level</Label>
+                            <Select 
+                              value={newOverride.type} 
+                              onValueChange={(v) => setNewOverride({...newOverride, type: v})}
+                            >
+                              <SelectTrigger>
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="event">Specific Event</SelectItem>
+                                <SelectItem value="category">Whole Category</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </div>
+                          <div className="grid gap-2">
+                            <Label>Commission Model</Label>
+                            <Select 
+                              value={newOverride.valueType} 
+                              onValueChange={(v) => setNewOverride({...newOverride, valueType: v})}
+                            >
+                              <SelectTrigger>
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="free">Free (Zero Commission)</SelectItem>
+                                <SelectItem value="percentage">Custom Percentage (%)</SelectItem>
+                                <SelectItem value="fixed">Custom Fixed Fee ($)</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </div>
+                          {newOverride.valueType !== 'free' && (
+                            <div className="grid gap-2">
+                              <Label>Amount {newOverride.valueType === 'percentage' ? '(%)' : '($)'}</Label>
+                              <Input 
+                                type="number" 
+                                placeholder="0.00" 
+                                value={newOverride.value}
+                                onChange={(e) => setNewOverride({...newOverride, value: e.target.value})}
+                              />
+                            </div>
+                          )}
+                        </div>
+                        <DialogFooter>
+                          <Button onClick={handleAddOverride} disabled={!newOverride.target}>Apply Override</Button>
+                        </DialogFooter>
+                      </DialogContent>
+                    </Dialog>
                   </div>
                 </div>
               </CardHeader>
