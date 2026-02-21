@@ -129,7 +129,7 @@ const items = [
       { title: "Suspicious Activity Monitor", url: "/security/logs" },
       { title: "IP Logs", url: "/security/ip-logs" },
       { title: "Audit Logs", url: "/security/audit" },
-      { title: "System defense tools: CAPTCHA Rate limiting Automatic blocking", url: "/security/bot" },
+      { title: "Bot Protection", url: "/security/bot" },
     ],
   },
   {
