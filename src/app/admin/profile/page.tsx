@@ -8,25 +8,21 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Badge } from "@/components/ui/badge"
 import { 
-  User, 
-  Mail, 
   ShieldCheck, 
-  Lock, 
   Bell, 
-  Settings, 
-  LogOut,
-  Camera,
-  CheckCircle2,
+  Camera, 
   Save,
-  KeyRound
+  KeyRound,
+  Lock
 } from "lucide-react"
 import { useState, useRef } from "react"
 import { useToast } from "@/hooks/use-toast"
+import { useProfile } from "@/components/profile-provider"
 
 export default function AdminProfilePage() {
   const { toast } = useToast()
+  const { profileImage, setProfileImage, adminName, setAdminName } = useProfile()
   const [loading, setLoading] = useState(false)
-  const [profileImage, setProfileImage] = useState("https://picsum.photos/seed/admin/200/200")
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   const [passwordForm, setPasswordForm] = useState({
@@ -35,15 +31,18 @@ export default function AdminProfilePage() {
     confirm: ""
   })
 
+  const [localName, setLocalName] = useState(adminName)
+
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (file) {
       const reader = new FileReader()
       reader.onloadend = () => {
-        setProfileImage(reader.result as string)
+        const result = reader.result as string
+        setProfileImage(result)
         toast({
           title: "Picture Updated",
-          description: "Your profile picture has been changed locally.",
+          description: "Your profile picture has been synchronized across the dashboard.",
           className: "bg-blue-50 border-blue-200 text-blue-900",
         })
       }
@@ -55,6 +54,7 @@ export default function AdminProfilePage() {
     e.preventDefault()
     setLoading(true)
     setTimeout(() => {
+      setAdminName(localName)
       setLoading(false)
       toast({
         title: "Profile Updated",
@@ -128,7 +128,7 @@ export default function AdminProfilePage() {
                   </Button>
                 </div>
                 <div className="mt-4 space-y-1">
-                  <h3 className="font-bold text-lg text-slate-900">System Administrator</h3>
+                  <h3 className="font-bold text-lg text-slate-900">{adminName}</h3>
                   <p className="text-xs text-muted-foreground">admin@ticketkinun.com</p>
                 </div>
                 <div className="mt-6 pt-6 border-t w-full flex flex-col gap-2">
@@ -175,15 +175,13 @@ export default function AdminProfilePage() {
               </CardHeader>
               <CardContent className="pt-6">
                 <form onSubmit={handleSave} className="space-y-4">
-                  <div className="grid gap-4 md:grid-cols-2">
-                    <div className="space-y-2">
-                      <Label htmlFor="fname">First Name</Label>
-                      <Input id="fname" defaultValue="System" />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="lname">Last Name</Label>
-                      <Input id="lname" defaultValue="Administrator" />
-                    </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="fname">Display Name</Label>
+                    <Input 
+                      id="fname" 
+                      value={localName} 
+                      onChange={(e) => setLocalName(e.target.value)}
+                    />
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="email">Email Address</Label>

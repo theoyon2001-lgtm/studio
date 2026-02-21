@@ -5,15 +5,19 @@ import * as React from "react"
 import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar"
 import { AppSidebar } from "@/components/app-sidebar"
 import { Separator } from "@/components/ui/separator"
-import { Bell, Search, User } from "lucide-react"
+import { Bell, Search } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
+import { useProfile } from "@/components/profile-provider"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 
 interface DashboardShellProps {
   children: React.ReactNode
 }
 
 export function DashboardShell({ children }: DashboardShellProps) {
+  const { profileImage, adminName } = useProfile()
+
   return (
     <SidebarProvider>
       <AppSidebar />
@@ -38,11 +42,14 @@ export function DashboardShell({ children }: DashboardShellProps) {
             </Button>
             <div className="flex items-center gap-3">
               <div className="text-right hidden sm:block">
-                <p className="text-sm font-medium leading-none">Super Admin</p>
+                <p className="text-sm font-medium leading-none">{adminName}</p>
                 <p className="text-xs text-muted-foreground">admin@ticketkinun.com</p>
               </div>
-              <Button variant="ghost" size="icon" className="rounded-full bg-slate-100 border border-slate-200">
-                <User className="h-5 w-5 text-slate-600" />
+              <Button variant="ghost" size="icon" className="rounded-full h-9 w-9 p-0 border border-slate-200 overflow-hidden bg-slate-100">
+                <Avatar className="h-full w-full">
+                  <AvatarImage src={profileImage} alt={adminName} className="object-cover" />
+                  <AvatarFallback className="text-[10px] font-bold">{adminName.charAt(0)}</AvatarFallback>
+                </Avatar>
               </Button>
             </div>
           </div>
