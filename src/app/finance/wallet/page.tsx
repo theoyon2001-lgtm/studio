@@ -27,7 +27,8 @@ import {
   User,
   ShieldCheck,
   CreditCard,
-  DollarSign
+  DollarSign,
+  Wallet
 } from "lucide-react"
 import {
   Dialog,
@@ -54,8 +55,8 @@ export default function WalletAdjustmentsPage() {
 
   const [logs, setLogs] = useState([
     { id: "WA-101", user: "LiveNation Global", type: "Organizer", amount: "+$500.00", reason: "Operational Bonus", date: "Oct 24, 2023", admin: "Super Admin" },
-    { id: "WA-102", user: "Emma Wilson", type: "Customer", amount: "+$25.00", reason: "Customer Satisfaction Credit", date: "Oct 23, 2023", admin: "Admin-02" },
-    { id: "WA-103", user: "TechConf SF", type: "Organizer", amount: "-$120.00", reason: "Transaction Fee Correction", date: "Oct 22, 2023", admin: "Super Admin" },
+    { id: "WA-102", user: "Emma Wilson", type: "Customer", amount: "+$25.00", reason: "Cashback Adjustment", date: "Oct 23, 2023", admin: "Admin-02" },
+    { id: "WA-103", user: "TechConf SF", type: "Organizer", amount: "-$120.00", reason: "Balance Correction", date: "Oct 22, 2023", admin: "Super Admin" },
   ])
 
   const handleAddAdjustment = (e: React.FormEvent) => {
@@ -63,7 +64,7 @@ export default function WalletAdjustmentsPage() {
     setIsDialogOpen(false)
     toast({
       title: "Adjustment Successful",
-      description: "Wallet balance has been modified and logged.",
+      description: "Wallet balance has been modified and logged correctly.",
       className: "bg-emerald-50 border-emerald-200 text-emerald-900",
     })
   }
@@ -78,8 +79,13 @@ export default function WalletAdjustmentsPage() {
       <div className="flex flex-col gap-6 max-w-6xl mx-auto">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold font-headline tracking-tight text-primary">Wallet Adjustments</h1>
-            <p className="text-muted-foreground">Manually credit or debit organizer and customer wallets for corrections or bonuses.</p>
+            <div className="flex items-center gap-3 mb-1">
+              <div className="p-2 bg-primary/10 rounded-xl">
+                <Wallet className="h-6 w-6 text-primary" />
+              </div>
+              <h1 className="text-3xl font-bold font-headline tracking-tight text-primary">Wallet Adjustments</h1>
+            </div>
+            <p className="text-muted-foreground text-sm">Purpose: Manually manage user wallet balances including balance additions, deductions, and cashback adjustments.</p>
           </div>
           <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
             <DialogTrigger asChild>
@@ -97,7 +103,7 @@ export default function WalletAdjustmentsPage() {
               <form onSubmit={handleAddAdjustment} className="space-y-4 py-4">
                 <div className="space-y-2">
                   <Label htmlFor="user">Target User (ID or Email)</Label>
-                  <Input id="user" placeholder="e.g. organizer@mail.com" required />
+                  <Input id="user" placeholder="e.g. customer@example.com" required />
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
@@ -107,8 +113,8 @@ export default function WalletAdjustmentsPage() {
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="credit">Credit (+)</SelectItem>
-                        <SelectItem value="debit">Debit (-)</SelectItem>
+                        <SelectItem value="credit">Add Balance (+)</SelectItem>
+                        <SelectItem value="debit">Deduct Balance (-)</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
@@ -127,6 +133,7 @@ export default function WalletAdjustmentsPage() {
                       <SelectValue placeholder="Select reason..." />
                     </SelectTrigger>
                     <SelectContent>
+                      <SelectItem value="cashback">Cashback Adjustment</SelectItem>
                       <SelectItem value="bonus">Performance Bonus</SelectItem>
                       <SelectItem value="correction">Balance Correction</SelectItem>
                       <SelectItem value="compensation">Dispute Compensation</SelectItem>
@@ -180,7 +187,7 @@ export default function WalletAdjustmentsPage() {
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div>
                 <CardTitle className="text-lg">Adjustment Audit Log</CardTitle>
-                <CardDescription>Permanent record of all manual balance modifications.</CardDescription>
+                <CardDescription>Permanent record of all manual balance modifications including Add/Deduct and Cashback.</CardDescription>
               </div>
               <div className="flex items-center gap-2">
                 <div className="relative w-full md:w-64">
