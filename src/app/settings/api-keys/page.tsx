@@ -83,12 +83,12 @@ export default function APIKeysPage() {
       <div className="flex flex-col gap-6 max-w-5xl mx-auto">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold font-headline tracking-tight text-primary">API Credential Management</h1>
-            <p className="text-muted-foreground text-sm mt-1">Manage external service keys and access tokens used across the platform.</p>
+            <h1 className="text-3xl font-bold font-headline tracking-tight text-primary">Manage Third-party Integrations</h1>
+            <p className="text-muted-foreground text-sm mt-1">Configure and monitor keys for SMS, Email, and Payment APIs used across TicketFlow.</p>
           </div>
           <Button onClick={handleCreate} disabled={loading} className="bg-accent hover:bg-accent/90 text-white font-bold h-11 px-6 shadow-lg shadow-accent/20">
             {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Plus className="h-4 w-4 mr-2" />}
-            Generate New Key
+            Register Integration API
           </Button>
         </div>
 
@@ -194,9 +194,9 @@ export default function APIKeysPage() {
             <Lock className="h-5 w-5" />
           </div>
           <div className="space-y-1">
-            <h4 className="font-bold text-blue-900 text-sm">Security Best Practice</h4>
+            <h4 className="font-bold text-blue-900 text-sm">Integration Best Practices</h4>
             <p className="text-xs text-blue-700 leading-relaxed italic">
-              API Keys provide direct access to sensitive platform resources. Never commit these keys to version control. Use the environment variables system for production deployment. Revoke any key immediately if you suspect a leak.
+              Credential tokens for SMS, Email, and Payment APIs provide direct access to core business logic. Ensure that keys for production environments are never shared and are rotated periodically to maintain optimal platform security.
             </p>
           </div>
         </div>
