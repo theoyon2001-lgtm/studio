@@ -41,6 +41,7 @@ import {
 } from "recharts"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { useProfile } from "@/components/profile-provider"
+import Link from "next/link"
 
 const revenueData = [
   { name: "Jan", total: 45000 },
@@ -155,8 +156,10 @@ export default function Dashboard() {
             <Button variant="outline" className="rounded-xl h-11 px-5 border-slate-200 bg-white hover:bg-slate-50 font-bold text-slate-600">
               <Download className="h-4 w-4 mr-2" /> Export
             </Button>
-            <Button className="rounded-xl h-11 px-6 bg-primary hover:bg-primary/90 text-white font-bold shadow-xl shadow-primary/20 border-b-4 border-primary/20 active:border-b-0 transition-all">
-              <Plus className="h-4 w-4 mr-2" /> Create Event
+            <Button asChild className="rounded-xl h-11 px-6 bg-primary hover:bg-primary/90 text-white font-bold shadow-xl shadow-primary/20 border-b-4 border-primary/20 active:border-b-0 transition-all">
+              <Link href="/events/create">
+                <Plus className="h-4 w-4 mr-2" /> Create Event
+              </Link>
             </Button>
           </div>
         </div>
