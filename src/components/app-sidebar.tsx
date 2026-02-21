@@ -139,7 +139,6 @@ const items = [
     icon: Settings,
     items: [
       { title: "Configure payment providers:  SSLCommerz  uddokta pay  bKash", url: "/settings" },
-      { title: "Configure payment providers:  SSLCommerz  uddokta pay  bKash", url: "/settings/tax" },
       { title: "VAT percentage  Service charge  Multi-currency support", url: "/settings/api" },
       { title: "SEO Settings", url: "/settings/seo" },
       { title: "Maintenance Mode", url: "/settings/maintenance" },
