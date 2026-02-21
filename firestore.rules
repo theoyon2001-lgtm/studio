@@ -1,0 +1,276 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * FIREBASE SECURITY RULES DOCUMENTATION
+     *
+     * Core Philosophy:
+     * This ruleset enforces a multi-tier authorization model based on User Ownership,
+     * Resource-Specific Roles (Company Managers), and Global Administrative Roles (Super Admins).
+     * It prioritizes "Authorization Independence" by relying on denormalized IDs (e.g., organizerId, 
+     * customerId) stored directly within documents to avoid costly cross-collection lookups.
+     *
+     * Data Structure:
+     * - Public Collections: /categories, /venues, and /events_public are globally readable.
+     * - User Scoped: /users/{userId}, /organizers/{userId}, and /customers/{userId} use UID-based ownership.
+     * - Private Scoped: Draft events and payouts are nested under /organizers/{userId}/ to leverage path-based security.
+     * - Collaborative: /companies/{companyId} uses a 'members' map to define access for managers.
+     *
+     * Key Security Decisions:
+     * 1. Super Admin Check: Handled by checking the existence of a document in the /super_admins collection.
+     * 2. Structural Segregation: Events are separated into public and draft paths to ensure private drafts 
+     *    never appear in public queries, regardless of status flags.
+     * 3. Relational Integrity: On creation, rules verify that internal owner IDs match the authenticated user.
+     * 4. Prototyping Flexibility: Logic strictly enforces *who* can access data but remains flexible 
+     *    regarding the *shape* of content fields to allow for rapid UI/UX iteration.
+     */
+
+    // --- Helper Functions ---
+
+    // Basic authentication check
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Check if the user has a document in the super_admins collection
+    function isSuperAdmin() {
+      return isSignedIn() && exists(/databases/$(database)/documents/super_admins/$(request.auth.uid));
+    }
+
+    // Check for direct ownership based on a UID
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Combined ownership and existence check for updates/deletes
+    function isExistingOwner(userId) {
+      return resource != null && isOwner(userId);
+    }
+
+    // Check if user is a manager of a specific company using the members map
+    function isCompanyManager(companyId) {
+      return isSignedIn() && get(/databases/$(database)/documents/companies/$(companyId)).data.members[request.auth.uid] == 'manager';
+    }
+
+    // Helper to check if a user is the owner (Customer or Organizer) or an Admin for shared records
+    function canAccessRecord(customerId, organizerId) {
+      return isSuperAdmin() || isOwner(customerId) || isOwner(organizerId);
+    }
+
+    // --- Collection Rules ---
+
+    /**
+     * @description Rules for the core User profile.
+     * @path /users/{userId}
+     * @allow (get, update) if User is owner or Admin. (create) if User matches path UID.
+     * @deny (list) for non-admins to prevent user enumeration.
+     * @principle Enforces strict user-ownership and prevents public listing of user accounts.
+     */
+    match /users/{userId} {
+      allow get: if isOwner(userId) || isSuperAdmin();
+      allow list: if isSuperAdmin();
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow update: if (isExistingOwner(userId) || isSuperAdmin()) && request.resource.data.id == resource.data.id;
+      allow delete: if isSuperAdmin();
+    }
+
+    /**
+     * @description Security marker for Super Admin privileges.
+     * @path /super_admins/{userId}
+     * @allow (get) for self-verification. All writes restricted to existing Admins.
+     * @deny (all) for standard users.
+     * @principle Existence-based Role-Based Access Control (RBAC).
+     */
+    match /super_admins/{userId} {
+      allow get: if isOwner(userId) || isSuperAdmin();
+      allow list, create, update, delete: if isSuperAdmin();
+    }
+
+    /**
+     * @description System configuration for roles and permissions.
+     * @path /roles/{roleId}, /permissions/{permissionId}
+     * @allow (get) for signed-in users. Writes restricted to Super Admins.
+     * @deny (write) for standard users.
+     * @principle Centralized permission management restricted to platform administrators.
+     */
+    match /roles/{roleId} {
+      allow get: if isSignedIn();
+      allow list, create, update, delete: if isSuperAdmin();
+    }
+    match /permissions/{permissionId} {
+      allow get: if isSignedIn();
+      allow list, create, update, delete: if isSuperAdmin();
+    }
+
+    /**
+     * @description Company profiles with member-based access.
+     * @path /companies/{companyId}
+     * @allow (get) for members or Admins. (update) for Managers.
+     * @deny (create, delete) for standard users.
+     * @principle Uses a 'members' map for performant role-based access within a company.
+     */
+    match /companies/{companyId} {
+      allow get: if isSuperAdmin() || resource.data.members[request.auth.uid] != null;
+      allow list: if isSuperAdmin();
+      allow create: if isSuperAdmin();
+      allow update: if isSuperAdmin() || isCompanyManager(companyId);
+      allow delete: if isSuperAdmin();
+    }
+
+    /**
+     * @description Profile records for Organizers and Customers.
+     * @path /organizers/{organizerId}, /customers/{customerId}
+     * @allow (read, write) if User matches the path/document ID.
+     * @deny (read, write) if UID mismatch.
+     * @principle Direct identity-to-resource mapping.
+     */
+    match /organizers/{organizerId} {
+      allow get, list, create, update, delete: if isOwner(organizerId) || isSuperAdmin();
+    }
+    match /customers/{customerId} {
+      allow get, list, create, update, delete: if isOwner(customerId) || isSuperAdmin();
+    }
+
+    /**
+     * @description Publicly readable event metadata.
+     * @path /categories/{categoryId}, /venues/{venueId}
+     * @allow (read) for everyone. (write) for Super Admins.
+     * @principle Public consumption with administrative content control.
+     */
+    match /categories/{categoryId} {
+      allow get, list: if true;
+      allow create, update, delete: if isSuperAdmin();
+    }
+    match /venues/{venueId} {
+      allow get, list: if true;
+      allow create, update, delete: if isSuperAdmin();
+    }
+
+    /**
+     * @description Publicly visible events.
+     * @path /events_public/{eventId}
+     * @allow (read) for everyone. (write) for the creating Organizer or Super Admin.
+     * @deny (write) if organizerId is missing or mismatched.
+     * @principle QAP (Query-as-Policy) through structural segregation.
+     */
+    match /events_public/{eventId} {
+      allow get, list: if true;
+      allow create: if isSignedIn() && (request.resource.data.organizerId == request.auth.uid || isSuperAdmin());
+      allow update, delete: if resource != null && (isOwner(resource.data.organizerId) || isSuperAdmin());
+
+      match /ticket_types/{ticketTypeId} {
+        allow get, list: if true;
+        allow create, update, delete: if isSuperAdmin() || isOwner(get(/databases/$(database)/documents/events_public/$(eventId)).data.organizerId);
+      }
+      match /registration_settings/{settingId} {
+        allow get, list: if true;
+        allow create, update, delete: if isSuperAdmin() || isOwner(get(/databases/$(database)/documents/events_public/$(eventId)).data.organizerId);
+      }
+    }
+
+    /**
+     * @description Private draft events managed by organizers.
+     * @path /organizers/{organizerId}/draft_events/{eventId}
+     * @allow (read, write) if User matches the parent organizerId.
+     * @deny (read, write) for any other user.
+     * @principle Path-based hierarchical security.
+     */
+    match /organizers/{organizerId}/draft_events/{eventId} {
+      allow get, list, create, update, delete: if isOwner(organizerId) || isSuperAdmin();
+
+      match /ticket_types/{ticketTypeId} {
+        allow get, list, create, update, delete: if isOwner(organizerId) || isSuperAdmin();
+      }
+      match /registration_settings/{settingId} {
+        allow get, list, create, update, delete: if isOwner(organizerId) || isSuperAdmin();
+      }
+    }
+
+    /**
+     * @description Records for event bookings, transactions, and refunds.
+     * @path /event_registrations, /transactions, /refunds
+     * @allow (get, list) if User is Customer, Organizer, or Admin.
+     * @deny (update, delete) for users to maintain audit integrity.
+     * @principle Multi-party access based on denormalized participant IDs.
+     */
+    match /event_registrations/{regId} {
+      allow get: if isSignedIn() && canAccessRecord(resource.data.customerId, resource.data.organizerId);
+      allow list: if isSignedIn(); // Queries must filter by customerId or organizerId
+      allow create: if isSignedIn() && (isOwner(request.resource.data.customerId) || isSuperAdmin());
+      allow update: if isSuperAdmin();
+      allow delete: if isSuperAdmin();
+    }
+
+    match /transactions/{transId} {
+      allow get: if isSignedIn() && canAccessRecord(resource.data.customerId, resource.data.organizerId);
+      allow list: if isSignedIn();
+      allow create: if isSuperAdmin(); // Usually created via cloud functions
+      allow update, delete: if isSuperAdmin();
+    }
+
+    match /refunds/{refundId} {
+      allow get: if isSignedIn() && canAccessRecord(resource.data.customerId, resource.data.organizerId);
+      allow list: if isSignedIn();
+      allow create, update, delete: if isSuperAdmin();
+    }
+
+    /**
+     * @description Financial and Marketing management.
+     * @path /organizers/{organizerId}/payouts/{payoutId}
+     * @allow (read) for the specific organizer. (write) for Admins.
+     * @principle Restricted financial visibility.
+     */
+    match /organizers/{organizerId}/payouts/{payoutId} {
+      allow get, list: if isOwner(organizerId) || isSuperAdmin();
+      allow create, update, delete: if isSuperAdmin();
+    }
+
+    /**
+     * @description Administrative Settings and Marketing.
+     * @path /system_settings, /promo_codes, /campaigns, /banners
+     * @allow (get) for relevant users (e.g., active promo codes/banners). (write) for Admins.
+     * @principle Admin-only configuration.
+     */
+    match /promo_codes/{codeId} {
+      allow get: if isSignedIn();
+      allow list: if isSignedIn();
+      allow create, update, delete: if isSuperAdmin();
+    }
+    match /banners/{bannerId} {
+      allow get, list: if true;
+      allow create, update, delete: if isSuperAdmin();
+    }
+    match /campaigns/{campaignId} {
+      allow get, list: if isSuperAdmin() || isSignedIn(); 
+      allow create, update, delete: if isSuperAdmin();
+    }
+    match /customer_segments/{segmentId} {
+      allow get, list, create, update, delete: if isSuperAdmin();
+    }
+
+    /**
+     * @description Platform configuration and security logs.
+     * @path /fraud_logs, /ip_logs, /audit_logs, /system_settings, /api_settings
+     * @allow (all) restricted to Super Admins.
+     * @principle Protection of sensitive system-wide metadata.
+     */
+    match /fraud_logs/{id} { allow read, write: if isSuperAdmin(); }
+    match /ip_logs/{id} { allow read, write: if isSuperAdmin(); }
+    match /audit_logs/{id} { allow read, write: if isSuperAdmin(); }
+    match /system_settings/{id} { 
+      allow get: if isSignedIn();
+      allow list, write: if isSuperAdmin(); 
+    }
+    match /payment_gateway_settings/{id} { allow read, write: if isSuperAdmin(); }
+    match /tax_currency_settings/{id} { allow read, write: if isSuperAdmin(); }
+    match /api_settings/{id} { allow read, write: if isSuperAdmin(); }
+    match /seo_settings/{id} { 
+      allow get, list: if true;
+      allow write: if isSuperAdmin(); 
+    }
+    match /notification_templates/{id} { allow read, write: if isSuperAdmin(); }
+    match /commission_settings/{id} { allow read, write: if isSuperAdmin(); }
+
+  }
+}

@@ -1,0 +1,2210 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user account in the system, serving as a base for different user roles (Super Admin, Company Manager, Organizer, Customer).",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the User entity."
+        },
+        "email": {
+          "type": "string",
+          "description": "The user's email address.",
+          "format": "email"
+        },
+        "firstName": {
+          "type": "string",
+          "description": "The user's first name."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "The user's last name."
+        },
+        "phoneNumber": {
+          "type": "string",
+          "description": "The user's phone number."
+        },
+        "status": {
+          "type": "string",
+          "description": "The current status of the user account (e.g., 'active', 'suspended', 'blocked')."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the user account was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the user account was last updated.",
+          "format": "date-time"
+        },
+        "roleIds": {
+          "type": "array",
+          "description": "References to Roles assigned to this user. (Relationship: User N:N Role)",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "email",
+        "firstName",
+        "lastName",
+        "status",
+        "createdAt",
+        "updatedAt",
+        "roleIds"
+      ]
+    },
+    "Role": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Role",
+      "type": "object",
+      "description": "Defines a user role within the system, granting a set of permissions.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Role entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the role (e.g., 'SuperAdmin', 'CompanyManager', 'Organizer', 'Customer')."
+        },
+        "description": {
+          "type": "string",
+          "description": "A description of the role's responsibilities and privileges."
+        },
+        "permissionIds": {
+          "type": "array",
+          "description": "References to Permissions granted by this role. (Relationship: Role N:N Permission)",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description",
+        "permissionIds"
+      ]
+    },
+    "Permission": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Permission",
+      "type": "object",
+      "description": "Represents a granular permission that can be assigned to roles.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Permission entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The programmatic name of the permission (e.g., 'event:create', 'user:block')."
+        },
+        "description": {
+          "type": "string",
+          "description": "A clear description of what this permission allows."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description"
+      ]
+    },
+    "Company": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Company",
+      "type": "object",
+      "description": "Represents a company that may have associated managers or organizers.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Company entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The legal name of the company."
+        },
+        "contactEmail": {
+          "type": "string",
+          "description": "The primary contact email for the company.",
+          "format": "email"
+        },
+        "contactPhone": {
+          "type": "string",
+          "description": "The primary contact phone number for the company."
+        },
+        "address": {
+          "type": "string",
+          "description": "The physical address of the company."
+        },
+        "userIds": {
+          "type": "array",
+          "description": "References to Users who are managers for this company. (Relationship: Company N:N User)",
+          "items": {
+            "type": "string"
+          }
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the company record was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the company record was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "contactEmail",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Organizer": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Organizer",
+      "type": "object",
+      "description": "Represents an entity (individual or organization) that creates and manages events.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Organizer entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The public-facing name of the organizer or brand."
+        },
+        "contactEmail": {
+          "type": "string",
+          "description": "The primary contact email for the organizer.",
+          "format": "email"
+        },
+        "contactPhone": {
+          "type": "string",
+          "description": "The primary contact phone number for the organizer."
+        },
+        "description": {
+          "type": "string",
+          "description": "A description of the organizer."
+        },
+        "websiteUrl": {
+          "type": "string",
+          "description": "The official website URL of the organizer.",
+          "format": "uri"
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the User account associated with this organizer profile. (Relationship: User 1:1 Organizer)"
+        },
+        "companyId": {
+          "type": "string",
+          "description": "Reference to the Company this organizer belongs to, if any. (Relationship: Company 1:N Organizer)"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the organizer profile was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the organizer profile was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "contactEmail",
+        "userId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Customer": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Customer",
+      "type": "object",
+      "description": "Represents a customer who purchases tickets for events.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Customer entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the User account associated with this customer profile. (Relationship: User 1:1 Customer)"
+        },
+        "billingAddress": {
+          "type": "string",
+          "description": "The customer's billing address."
+        },
+        "shippingAddress": {
+          "type": "string",
+          "description": "The customer's shipping address, if different from billing."
+        },
+        "dateOfBirth": {
+          "type": "string",
+          "description": "The customer's date of birth.",
+          "format": "date"
+        },
+        "segmentIds": {
+          "type": "array",
+          "description": "References to Customer Segments this customer belongs to. (Relationship: Customer N:N CustomerSegment)",
+          "items": {
+            "type": "string"
+          }
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the customer profile was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the customer profile was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CustomerSegment": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "CustomerSegment",
+      "type": "object",
+      "description": "Defines a group of customers based on specific criteria for marketing or analysis.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the CustomerSegment entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the customer segment (e.g., 'VIP', 'New Customer')."
+        },
+        "description": {
+          "type": "string",
+          "description": "A description of the criteria defining this segment."
+        },
+        "criteria": {
+          "type": "string",
+          "description": "A programmatic representation (e.g., JSON string) of the rules for this segment."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the customer segment was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the customer segment was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Event": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Event",
+      "type": "object",
+      "description": "Represents a single event available for ticketing.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Event entity."
+        },
+        "title": {
+          "type": "string",
+          "description": "The title of the event."
+        },
+        "description": {
+          "type": "string",
+          "description": "A detailed description of the event."
+        },
+        "startDate": {
+          "type": "string",
+          "description": "The date and time when the event starts.",
+          "format": "date-time"
+        },
+        "endDate": {
+          "type": "string",
+          "description": "The date and time when the event ends.",
+          "format": "date-time"
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "URL to the main promotional image for the event.",
+          "format": "uri"
+        },
+        "status": {
+          "type": "string",
+          "description": "The overall status of the event (e.g., 'Draft', 'Pending Approval', 'Approved', 'Canceled', 'Sold Out', 'Past')."
+        },
+        "isFeatured": {
+          "type": "boolean",
+          "description": "Indicates if the event is prominently featured on the platform."
+        },
+        "organizerId": {
+          "type": "string",
+          "description": "Reference to the Organizer who created this event. (Relationship: Organizer 1:N Event)"
+        },
+        "venueId": {
+          "type": "string",
+          "description": "Reference to the Venue where the event will take place. (Relationship: Venue 1:N Event)"
+        },
+        "categoryId": {
+          "type": "string",
+          "description": "Reference to the Category this event belongs to. (Relationship: Category 1:N Event)"
+        },
+        "approvalStatus": {
+          "type": "string",
+          "description": "The current approval status of the event (e.g., 'Pending', 'Approved', 'Rejected')."
+        },
+        "approvedById": {
+          "type": "string",
+          "description": "Reference to the User (admin) who approved or rejected the event. (Relationship: User 1:N Event)"
+        },
+        "approvedAt": {
+          "type": "string",
+          "description": "Timestamp when the event approval status was last updated.",
+          "format": "date-time"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the event record was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the event record was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "description",
+        "startDate",
+        "endDate",
+        "status",
+        "organizerId",
+        "venueId",
+        "categoryId",
+        "approvalStatus",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Category": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Category",
+      "type": "object",
+      "description": "Defines categories for organizing events.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Category entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the category (e.g., 'Concert', 'Sport', 'Conference')."
+        },
+        "description": {
+          "type": "string",
+          "description": "A description of the category."
+        },
+        "slug": {
+          "type": "string",
+          "description": "A URL-friendly identifier for the category."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description",
+        "slug"
+      ]
+    },
+    "Venue": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Venue",
+      "type": "object",
+      "description": "Represents a physical location where events are held.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Venue entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the venue."
+        },
+        "address": {
+          "type": "string",
+          "description": "The full physical address of the venue."
+        },
+        "capacity": {
+          "type": "number",
+          "description": "The maximum capacity of the venue."
+        },
+        "contactEmail": {
+          "type": "string",
+          "description": "The contact email for the venue.",
+          "format": "email"
+        },
+        "contactPhone": {
+          "type": "string",
+          "description": "The contact phone number for the venue."
+        },
+        "websiteUrl": {
+          "type": "string",
+          "description": "The official website URL of the venue.",
+          "format": "uri"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the venue record was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the venue record was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "address",
+        "capacity",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TicketType": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "TicketType",
+      "type": "object",
+      "description": "Defines different types of tickets for a specific event.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the TicketType entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the ticket type (e.g., 'VIP', 'General Admission', 'Early Bird')."
+        },
+        "description": {
+          "type": "string",
+          "description": "A description of the ticket type and its benefits."
+        },
+        "price": {
+          "type": "number",
+          "description": "The price of a single ticket of this type."
+        },
+        "quantityAvailable": {
+          "type": "number",
+          "description": "The total number of tickets of this type available for sale."
+        },
+        "saleStart": {
+          "type": "string",
+          "description": "The date and time when sales for this ticket type begin.",
+          "format": "date-time"
+        },
+        "saleEnd": {
+          "type": "string",
+          "description": "The date and time when sales for this ticket type end.",
+          "format": "date-time"
+        },
+        "eventId": {
+          "type": "string",
+          "description": "Reference to the Event this ticket type belongs to. (Relationship: Event 1:N TicketType)"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the ticket type record was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the ticket type record was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "price",
+        "quantityAvailable",
+        "saleStart",
+        "saleEnd",
+        "eventId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "EventRegistration": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "EventRegistration",
+      "type": "object",
+      "description": "Records a customer's registration for an event and the tickets they purchased.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the EventRegistration entity."
+        },
+        "customerId": {
+          "type": "string",
+          "description": "Reference to the Customer who registered for the event. (Relationship: Customer 1:N EventRegistration)"
+        },
+        "eventId": {
+          "type": "string",
+          "description": "Reference to the Event that was registered for. (Relationship: Event 1:N EventRegistration)"
+        },
+        "ticketTypeId": {
+          "type": "string",
+          "description": "Reference to the specific TicketType purchased. (Relationship: TicketType 1:N EventRegistration)"
+        },
+        "quantity": {
+          "type": "number",
+          "description": "The number of tickets of this type purchased in this registration."
+        },
+        "totalPrice": {
+          "type": "number",
+          "description": "The total price paid for this registration (quantity * ticket price)."
+        },
+        "registrationDate": {
+          "type": "string",
+          "description": "Timestamp when the registration was completed.",
+          "format": "date-time"
+        },
+        "status": {
+          "type": "string",
+          "description": "The status of the registration (e.g., 'Confirmed', 'Canceled', 'Pending Payment')."
+        },
+        "transactionId": {
+          "type": "string",
+          "description": "Reference to the financial Transaction associated with this registration. (Relationship: Transaction 1:1 EventRegistration)"
+        },
+        "qrCode": {
+          "type": "string",
+          "description": "Unique QR code or ticket identifier for entry."
+        }
+      },
+      "required": [
+        "id",
+        "customerId",
+        "eventId",
+        "ticketTypeId",
+        "quantity",
+        "totalPrice",
+        "registrationDate",
+        "status"
+      ]
+    },
+    "Transaction": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Transaction",
+      "type": "object",
+      "description": "Records all financial movements within the platform.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Transaction entity."
+        },
+        "customerId": {
+          "type": "string",
+          "description": "Reference to the Customer involved in the transaction, if applicable. (Relationship: Customer 1:N Transaction)"
+        },
+        "amount": {
+          "type": "number",
+          "description": "The monetary amount of the transaction."
+        },
+        "currency": {
+          "type": "string",
+          "description": "The currency of the transaction (e.g., 'USD', 'EUR')."
+        },
+        "type": {
+          "type": "string",
+          "description": "The type of transaction (e.g., 'Purchase', 'Payout', 'Refund', 'Wallet Adjustment')."
+        },
+        "status": {
+          "type": "string",
+          "description": "The status of the transaction (e.g., 'Pending', 'Completed', 'Failed', 'Refunded')."
+        },
+        "paymentMethod": {
+          "type": "string",
+          "description": "The payment method used (e.g., 'Credit Card', 'PayPal', 'Wallet')."
+        },
+        "gatewayTransactionId": {
+          "type": "string",
+          "description": "The transaction ID provided by the payment gateway."
+        },
+        "transactionDate": {
+          "type": "string",
+          "description": "Timestamp when the transaction occurred.",
+          "format": "date-time"
+        },
+        "relatedEntityId": {
+          "type": "string",
+          "description": "Reference to an associated entity (e.g., EventRegistration ID for purchases, Payout ID for payouts, Refund ID for refunds)."
+        },
+        "description": {
+          "type": "string",
+          "description": "A brief description of the transaction."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the transaction record was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the transaction record was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "amount",
+        "currency",
+        "type",
+        "status",
+        "transactionDate",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Payout": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Payout",
+      "type": "object",
+      "description": "Records payments made from the platform to organizers or companies.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Payout entity."
+        },
+        "organizerId": {
+          "type": "string",
+          "description": "Reference to the Organizer receiving the payout. (Relationship: Organizer 1:N Payout)"
+        },
+        "amount": {
+          "type": "number",
+          "description": "The monetary amount of the payout."
+        },
+        "currency": {
+          "type": "string",
+          "description": "The currency of the payout."
+        },
+        "status": {
+          "type": "string",
+          "description": "The status of the payout (e.g., 'Pending', 'Processed', 'Failed')."
+        },
+        "payoutDate": {
+          "type": "string",
+          "description": "Timestamp when the payout was processed or initiated.",
+          "format": "date-time"
+        },
+        "transactionIds": {
+          "type": "array",
+          "description": "References to individual Transactions included in this payout. (Relationship: Payout N:N Transaction)",
+          "items": {
+            "type": "string"
+          }
+        },
+        "notes": {
+          "type": "string",
+          "description": "Any additional notes or details about the payout."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the payout record was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the payout record was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "organizerId",
+        "amount",
+        "currency",
+        "status",
+        "payoutDate",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Refund": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Refund",
+      "type": "object",
+      "description": "Records a refund issued for a previous transaction.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Refund entity."
+        },
+        "transactionId": {
+          "type": "string",
+          "description": "Reference to the original Transaction being refunded. (Relationship: Transaction 1:N Refund)"
+        },
+        "refundAmount": {
+          "type": "number",
+          "description": "The monetary amount of the refund."
+        },
+        "refundDate": {
+          "type": "string",
+          "description": "Timestamp when the refund was processed.",
+          "format": "date-time"
+        },
+        "status": {
+          "type": "string",
+          "description": "The status of the refund (e.g., 'Requested', 'Processed', 'Failed')."
+        },
+        "reason": {
+          "type": "string",
+          "description": "The reason for the refund."
+        },
+        "processedById": {
+          "type": "string",
+          "description": "Reference to the User (admin) who processed the refund. (Relationship: User 1:N Refund)"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the refund record was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the refund record was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "transactionId",
+        "refundAmount",
+        "refundDate",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CommissionSetting": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "CommissionSetting",
+      "type": "object",
+      "description": "Configures commission rates for the platform, organizers, or categories.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the CommissionSetting entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "A descriptive name for the commission setting (e.g., 'Default Platform Commission')."
+        },
+        "commissionRate": {
+          "type": "number",
+          "description": "The commission rate as a decimal (e.g., 0.10 for 10%)."
+        },
+        "appliesTo": {
+          "type": "string",
+          "description": "Indicates what this commission setting applies to (e.g., 'global', 'organizer', 'category')."
+        },
+        "organizerId": {
+          "type": "string",
+          "description": "Reference to an Organizer if the commission applies specifically to them. (Relationship: Organizer 1:N CommissionSetting)"
+        },
+        "categoryId": {
+          "type": "string",
+          "description": "Reference to a Category if the commission applies specifically to events in that category. (Relationship: Category 1:N CommissionSetting)"
+        },
+        "effectiveDate": {
+          "type": "string",
+          "description": "The date from which this commission setting becomes effective.",
+          "format": "date-time"
+        },
+        "isActive": {
+          "type": "boolean",
+          "description": "Indicates if this commission setting is currently active."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the commission setting was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the commission setting was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "commissionRate",
+        "appliesTo",
+        "effectiveDate",
+        "isActive",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PromoCode": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "PromoCode",
+      "type": "object",
+      "description": "Manages promotional codes for discounts on ticket purchases.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the PromoCode entity."
+        },
+        "code": {
+          "type": "string",
+          "description": "The actual promo code string (e.g., 'SAVE10')."
+        },
+        "description": {
+          "type": "string",
+          "description": "A description of the promo code and its terms."
+        },
+        "discountType": {
+          "type": "string",
+          "description": "The type of discount ('percentage' or 'fixedAmount')."
+        },
+        "discountValue": {
+          "type": "number",
+          "description": "The value of the discount (e.g., 10 for 10% or $10 fixed)."
+        },
+        "maxUses": {
+          "type": "number",
+          "description": "The maximum number of times this promo code can be used in total across all customers."
+        },
+        "currentUses": {
+          "type": "number",
+          "description": "The current number of times this promo code has been used."
+        },
+        "validFrom": {
+          "type": "string",
+          "description": "The date and time from which the promo code is valid.",
+          "format": "date-time"
+        },
+        "validUntil": {
+          "type": "string",
+          "description": "The date and time until which the promo code is valid.",
+          "format": "date-time"
+        },
+        "appliesToEventIds": {
+          "type": "array",
+          "description": "References to Events this promo code applies to. (Relationship: PromoCode N:N Event)",
+          "items": {
+            "type": "string"
+          }
+        },
+        "appliesToCategoryIds": {
+          "type": "array",
+          "description": "References to Categories this promo code applies to. (Relationship: PromoCode N:N Category)",
+          "items": {
+            "type": "string"
+          }
+        },
+        "minimumPurchaseAmount": {
+          "type": "number",
+          "description": "The minimum purchase amount required for the promo code to be valid."
+        },
+        "isActive": {
+          "type": "boolean",
+          "description": "Indicates if the promo code is currently active."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the promo code was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the promo code was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "code",
+        "discountType",
+        "discountValue",
+        "validFrom",
+        "validUntil",
+        "isActive",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Campaign": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Campaign",
+      "type": "object",
+      "description": "Manages marketing campaigns for promoting events or the platform.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Campaign entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the marketing campaign."
+        },
+        "description": {
+          "type": "string",
+          "description": "A detailed description of the campaign's goals and content."
+        },
+        "startDate": {
+          "type": "string",
+          "description": "The start date and time of the campaign.",
+          "format": "date-time"
+        },
+        "endDate": {
+          "type": "string",
+          "description": "The end date and time of the campaign.",
+          "format": "date-time"
+        },
+        "status": {
+          "type": "string",
+          "description": "The current status of the campaign (e.g., 'Draft', 'Active', 'Paused', 'Completed')."
+        },
+        "targetAudienceSegmentIds": {
+          "type": "array",
+          "description": "References to Customer Segments targeted by this campaign. (Relationship: Campaign N:N CustomerSegment)",
+          "items": {
+            "type": "string"
+          }
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the campaign was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the campaign was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "startDate",
+        "endDate",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "NotificationTemplate": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "NotificationTemplate",
+      "type": "object",
+      "description": "Stores templates for various types of notifications (email, SMS, push).",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the NotificationTemplate entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "A descriptive name for the template (e.g., 'Event Confirmation Email')."
+        },
+        "type": {
+          "type": "string",
+          "description": "The type of notification (e.g., 'email', 'sms', 'push')."
+        },
+        "subject": {
+          "type": "string",
+          "description": "The subject line for email/push notifications."
+        },
+        "body": {
+          "type": "string",
+          "description": "The content of the notification template (e.g., HTML for email, plain text for SMS)."
+        },
+        "language": {
+          "type": "string",
+          "description": "The language of the template (e.g., 'en', 'es')."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the template was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the template was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "type",
+        "body",
+        "language",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Banner": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Banner",
+      "type": "object",
+      "description": "Manages promotional banners displayed across the website.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Banner entity."
+        },
+        "title": {
+          "type": "string",
+          "description": "The title or internal name of the banner."
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "URL to the image displayed in the banner.",
+          "format": "uri"
+        },
+        "targetUrl": {
+          "type": "string",
+          "description": "The URL to which the banner links when clicked.",
+          "format": "uri"
+        },
+        "displayOrder": {
+          "type": "number",
+          "description": "The order in which the banner should be displayed, if multiple banners exist for a location."
+        },
+        "isActive": {
+          "type": "boolean",
+          "description": "Indicates if the banner is currently active and displayed."
+        },
+        "startDate": {
+          "type": "string",
+          "description": "The date and time from which the banner should be displayed.",
+          "format": "date-time"
+        },
+        "endDate": {
+          "type": "string",
+          "description": "The date and time until which the banner should be displayed.",
+          "format": "date-time"
+        },
+        "location": {
+          "type": "string",
+          "description": "The specific location on the website where the banner is displayed (e.g., 'homepage', 'event_details')."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the banner record was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the banner record was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "imageUrl",
+        "targetUrl",
+        "displayOrder",
+        "isActive",
+        "startDate",
+        "endDate",
+        "location",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "FraudLog": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "FraudLog",
+      "type": "object",
+      "description": "Records potential fraudulent activities detected by the system, often leveraging AI analysis.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the FraudLog entry."
+        },
+        "type": {
+          "type": "string",
+          "description": "The type of fraudulent activity detected (e.g., 'suspicious_login', 'unusual_purchase')."
+        },
+        "description": {
+          "type": "string",
+          "description": "A detailed description of the suspicious activity."
+        },
+        "severity": {
+          "type": "string",
+          "description": "The severity level of the potential fraud (e.g., 'Low', 'Medium', 'High')."
+        },
+        "triggeredAt": {
+          "type": "string",
+          "description": "Timestamp when the suspicious activity was detected.",
+          "format": "date-time"
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the User potentially involved in the fraudulent activity. (Relationship: User 1:N FraudLog)"
+        },
+        "ipAddress": {
+          "type": "string",
+          "description": "The IP address associated with the suspicious activity."
+        },
+        "deviceFingerprint": {
+          "type": "string",
+          "description": "A unique identifier for the device used during the activity."
+        },
+        "status": {
+          "type": "string",
+          "description": "The resolution status of the fraud log entry (e.g., 'New', 'Investigating', 'Resolved', 'False Positive')."
+        },
+        "transactionId": {
+          "type": "string",
+          "description": "Reference to a specific Transaction related to the fraud, if any. (Relationship: Transaction 1:N FraudLog)"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the fraud log record was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the fraud log record was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "description",
+        "severity",
+        "triggeredAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "IPLog": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "IPLog",
+      "type": "object",
+      "description": "Logs IP address activity across the platform for security and analysis.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the IPLog entry."
+        },
+        "ipAddress": {
+          "type": "string",
+          "description": "The IP address recorded."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the User associated with this IP activity, if logged in. (Relationship: User 1:N IPLog)"
+        },
+        "action": {
+          "type": "string",
+          "description": "The action performed by the user from this IP (e.g., 'login', 'event_view', 'purchase')."
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "Timestamp when the activity occurred.",
+          "format": "date-time"
+        },
+        "userAgent": {
+          "type": "string",
+          "description": "The user agent string from the browser/device."
+        },
+        "locationData": {
+          "type": "string",
+          "description": "Geographical location data derived from the IP address (e.g., JSON string)."
+        }
+      },
+      "required": [
+        "id",
+        "ipAddress",
+        "action",
+        "timestamp",
+        "userAgent"
+      ]
+    },
+    "AuditLog": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "AuditLog",
+      "type": "object",
+      "description": "Maintains an audit trail of administrative actions and significant system events.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the AuditLog entry."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the User who performed the action. (Relationship: User 1:N AuditLog)"
+        },
+        "action": {
+          "type": "string",
+          "description": "The action performed (e.g., 'event:approve', 'user:block', 'settings:update')."
+        },
+        "entityType": {
+          "type": "string",
+          "description": "The type of entity affected by the action (e.g., 'Event', 'User', 'SystemSetting')."
+        },
+        "entityId": {
+          "type": "string",
+          "description": "The ID of the specific entity instance affected."
+        },
+        "oldValue": {
+          "type": "string",
+          "description": "The state of the entity before the action, often as a JSON string."
+        },
+        "newValue": {
+          "type": "string",
+          "description": "The state of the entity after the action, often as a JSON string."
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "Timestamp when the audit event occurred.",
+          "format": "date-time"
+        },
+        "ipAddress": {
+          "type": "string",
+          "description": "The IP address from which the action was performed."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "action",
+        "entityType",
+        "entityId",
+        "timestamp"
+      ]
+    },
+    "SystemSetting": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "SystemSetting",
+      "type": "object",
+      "description": "Stores general platform-wide configurations and settings.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the SystemSetting entity."
+        },
+        "key": {
+          "type": "string",
+          "description": "The unique key identifying the setting (e.g., 'maintenanceMode', 'platformName')."
+        },
+        "value": {
+          "type": "string",
+          "description": "The value of the setting, stored as a string. Can be JSON for complex objects."
+        },
+        "description": {
+          "type": "string",
+          "description": "A description of what this setting controls."
+        },
+        "type": {
+          "type": "string",
+          "description": "The data type of the setting's value (e.g., 'string', 'boolean', 'json')."
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the setting was last updated.",
+          "format": "date-time"
+        },
+        "updatedById": {
+          "type": "string",
+          "description": "Reference to the User (admin) who last updated this setting. (Relationship: User 1:N SystemSetting)"
+        }
+      },
+      "required": [
+        "id",
+        "key",
+        "value",
+        "description",
+        "type",
+        "updatedAt"
+      ]
+    },
+    "PaymentGatewaySetting": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "PaymentGatewaySetting",
+      "type": "object",
+      "description": "Configures parameters for integrated payment gateways.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the PaymentGatewaySetting entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the payment gateway (e.g., 'Stripe', 'PayPal')."
+        },
+        "apiKey": {
+          "type": "string",
+          "description": "The public API key for the payment gateway. (Note: sensitive data should be handled securely)."
+        },
+        "secretKey": {
+          "type": "string",
+          "description": "The secret API key for the payment gateway. (Note: sensitive data should be handled securely)."
+        },
+        "webhookSecret": {
+          "type": "string",
+          "description": "The secret used to verify webhook signatures from the payment gateway."
+        },
+        "isActive": {
+          "type": "boolean",
+          "description": "Indicates if this payment gateway is currently active for transactions."
+        },
+        "environment": {
+          "type": "string",
+          "description": "The environment this gateway setting applies to (e.g., 'production', 'sandbox')."
+        },
+        "configuration": {
+          "type": "string",
+          "description": "Additional configuration parameters for the gateway, stored as a JSON string."
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the setting was last updated.",
+          "format": "date-time"
+        },
+        "updatedById": {
+          "type": "string",
+          "description": "Reference to the User (admin) who last updated this setting. (Relationship: User 1:N PaymentGatewaySetting)"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "apiKey",
+        "secretKey",
+        "isActive",
+        "environment",
+        "updatedAt"
+      ]
+    },
+    "TaxCurrencySetting": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "TaxCurrencySetting",
+      "type": "object",
+      "description": "Manages tax rates and currency configurations for different regions.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the TaxCurrencySetting entity."
+        },
+        "countryCode": {
+          "type": "string",
+          "description": "The ISO 3166-1 alpha-2 country code (e.g., 'US', 'DE')."
+        },
+        "currencyCode": {
+          "type": "string",
+          "description": "The ISO 4217 currency code (e.g., 'USD', 'EUR')."
+        },
+        "taxRate": {
+          "type": "number",
+          "description": "The tax rate as a decimal (e.g., 0.0825 for 8.25%)."
+        },
+        "taxName": {
+          "type": "string",
+          "description": "The name of the tax (e.g., 'Sales Tax', 'VAT')."
+        },
+        "isDefault": {
+          "type": "boolean",
+          "description": "Indicates if this is the default tax/currency setting for its country/region."
+        },
+        "effectiveFrom": {
+          "type": "string",
+          "description": "The date from which this setting becomes effective.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the setting was last updated.",
+          "format": "date-time"
+        },
+        "updatedById": {
+          "type": "string",
+          "description": "Reference to the User (admin) who last updated this setting. (Relationship: User 1:N TaxCurrencySetting)"
+        }
+      },
+      "required": [
+        "id",
+        "countryCode",
+        "currencyCode",
+        "taxRate",
+        "taxName",
+        "isDefault",
+        "effectiveFrom",
+        "updatedAt"
+      ]
+    },
+    "ApiSetting": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ApiSetting",
+      "type": "object",
+      "description": "Stores API keys and configurations for various external service integrations.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the ApiSetting entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "A descriptive name for the API integration (e.g., 'EmailServiceAPI', 'SMSServiceAPI')."
+        },
+        "baseUrl": {
+          "type": "string",
+          "description": "The base URL for the external API.",
+          "format": "uri"
+        },
+        "apiKey": {
+          "type": "string",
+          "description": "The API key for authentication with the external service. (Note: sensitive data should be handled securely)."
+        },
+        "secretKey": {
+          "type": "string",
+          "description": "The secret key for authentication with the external service, if applicable. (Note: sensitive data should be handled securely)."
+        },
+        "isActive": {
+          "type": "boolean",
+          "description": "Indicates if this API integration is currently active."
+        },
+        "configuration": {
+          "type": "string",
+          "description": "Additional configuration parameters for the API, stored as a JSON string."
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the setting was last updated.",
+          "format": "date-time"
+        },
+        "updatedById": {
+          "type": "string",
+          "description": "Reference to the User (admin) who last updated this setting. (Relationship: User 1:N ApiSetting)"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "baseUrl",
+        "apiKey",
+        "isActive",
+        "updatedAt"
+      ]
+    },
+    "SeoSetting": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "SeoSetting",
+      "type": "object",
+      "description": "Manages search engine optimization settings for various pages/sections of the platform.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the SeoSetting entity."
+        },
+        "pageName": {
+          "type": "string",
+          "description": "The name of the page or section these SEO settings apply to (e.g., 'Homepage', 'EventList')."
+        },
+        "metaTitle": {
+          "type": "string",
+          "description": "The meta title for the page, displayed in browser tabs and search results."
+        },
+        "metaDescription": {
+          "type": "string",
+          "description": "The meta description for the page, summarized in search results."
+        },
+        "keywords": {
+          "type": "array",
+          "description": "A list of keywords relevant to the page's content for SEO purposes.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "slug": {
+          "type": "string",
+          "description": "A unique, URL-friendly identifier for the page or section (e.g., '/events', '/about-us')."
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the SEO setting was last updated.",
+          "format": "date-time"
+        },
+        "updatedById": {
+          "type": "string",
+          "description": "Reference to the User (admin) who last updated this setting. (Relationship: User 1:N SeoSetting)"
+        }
+      },
+      "required": [
+        "id",
+        "pageName",
+        "metaTitle",
+        "metaDescription",
+        "slug",
+        "updatedAt"
+      ]
+    },
+    "EventRegistrationSetting": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "EventRegistrationSetting",
+      "type": "object",
+      "description": "Configures specific settings for how event registrations behave for individual events.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the EventRegistrationSetting entity."
+        },
+        "eventId": {
+          "type": "string",
+          "description": "Reference to the Event these registration settings apply to. (Relationship: Event 1:1 EventRegistrationSetting)"
+        },
+        "maxTicketsPerCustomer": {
+          "type": "number",
+          "description": "The maximum number of tickets a single customer can purchase for this event."
+        },
+        "enableWaitlist": {
+          "type": "boolean",
+          "description": "Indicates if a waitlist feature is enabled for this event when tickets are sold out."
+        },
+        "requireApproval": {
+          "type": "boolean",
+          "description": "Indicates if registrations for this event require manual approval from an organizer/admin."
+        },
+        "autoConfirm": {
+          "type": "boolean",
+          "description": "Indicates if registrations are automatically confirmed upon successful payment."
+        },
+        "termsAndConditions": {
+          "type": "string",
+          "description": "Specific terms and conditions for registering for this event."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the registration setting was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the registration setting was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "eventId",
+        "maxTicketsPerCustomer",
+        "enableWaitlist",
+        "requireApproval",
+        "autoConfirm",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profiles. The document ID `{userId}` corresponds to `request.auth.uid`. Used for user-specific data and linking to roles/profiles. Includes denormalized 'roleIds' for granular permission checks.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique ID of the user, matching Firebase Authentication's UID."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/super_admins/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Auxiliary collection for Super Admin role checks. A document exists here if the user has Super Admin privileges. The document ID `{userId}` matches `request.auth.uid` for explicit role-based access control.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique ID of the user who is a Super Admin."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/roles/{roleId}",
+        "definition": {
+          "entityName": "Role",
+          "schema": {
+            "$ref": "#/backend/entities/Role"
+          },
+          "description": "Defines global roles and their associated permissions. Managed by Super Admins.",
+          "params": [
+            {
+              "name": "roleId",
+              "description": "The unique ID of the role."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/permissions/{permissionId}",
+        "definition": {
+          "entityName": "Permission",
+          "schema": {
+            "$ref": "#/backend/entities/Permission"
+          },
+          "description": "Defines granular permissions within the system. Managed by Super Admins.",
+          "params": [
+            {
+              "name": "permissionId",
+              "description": "The unique ID of the permission."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/companies/{companyId}",
+        "definition": {
+          "entityName": "Company",
+          "schema": {
+            "$ref": "#/backend/entities/Company"
+          },
+          "description": "Manages company profiles. Includes a 'members' map (e.g., `members: {userId: 'manager'}`) for company-specific authorization independence, allowing managers to access their company's data.",
+          "params": [
+            {
+              "name": "companyId",
+              "description": "The unique ID of the company."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/organizers/{organizerId}",
+        "definition": {
+          "entityName": "Organizer",
+          "schema": {
+            "$ref": "#/backend/entities/Organizer"
+          },
+          "description": "Stores organizer profiles. The document ID `{organizerId}` should match the `userId` field (and `request.auth.uid`) for direct ownership authorization.",
+          "params": [
+            {
+              "name": "organizerId",
+              "description": "The unique ID of the organizer, typically matching the associated user's ID."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/customers/{customerId}",
+        "definition": {
+          "entityName": "Customer",
+          "schema": {
+            "$ref": "#/backend/entities/Customer"
+          },
+          "description": "Stores customer profiles. The document ID `{customerId}` should match the `userId` field (and `request.auth.uid`) for direct ownership authorization.",
+          "params": [
+            {
+              "name": "customerId",
+              "description": "The unique ID of the customer, typically matching the associated user's ID."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/customer_segments/{segmentId}",
+        "definition": {
+          "entityName": "CustomerSegment",
+          "schema": {
+            "$ref": "#/backend/entities/CustomerSegment"
+          },
+          "description": "Defines customer segments for marketing and analytics. Managed by Super Admins or Company Managers.",
+          "params": [
+            {
+              "name": "segmentId",
+              "description": "The unique ID of the customer segment."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/categories/{categoryId}",
+        "definition": {
+          "entityName": "Category",
+          "schema": {
+            "$ref": "#/backend/entities/Category"
+          },
+          "description": "Defines event categories. Publicly readable, managed by Super Admins.",
+          "params": [
+            {
+              "name": "categoryId",
+              "description": "The unique ID of the event category."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/venues/{venueId}",
+        "definition": {
+          "entityName": "Venue",
+          "schema": {
+            "$ref": "#/backend/entities/Venue"
+          },
+          "description": "Stores venue details. Publicly readable, managed by Super Admins.",
+          "params": [
+            {
+              "name": "venueId",
+              "description": "The unique ID of the venue."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/events_public/{eventId}",
+        "definition": {
+          "entityName": "Event",
+          "schema": {
+            "$ref": "#/backend/entities/Event"
+          },
+          "description": "Stores events with a public status (e.g., 'Approved', 'Sold Out', 'Past'). These are publicly readable. Includes denormalized 'organizerId' for authorization independence, allowing organizers to manage their public events.",
+          "params": [
+            {
+              "name": "eventId",
+              "description": "The unique ID of the event."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/organizers/{organizerId}/draft_events/{eventId}",
+        "definition": {
+          "entityName": "Event",
+          "schema": {
+            "$ref": "#/backend/entities/Event"
+          },
+          "description": "Stores events in 'Draft' or 'Pending Approval' status. Secured by the path; only the matching `organizerId` (or Super Admin) can access. When approved, events are moved to '/events_public/{eventId}'.",
+          "params": [
+            {
+              "name": "organizerId",
+              "description": "The unique ID of the organizer who owns these draft events."
+            },
+            {
+              "name": "eventId",
+              "description": "The unique ID of the draft event."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/events_public/{eventId}/ticket_types/{ticketTypeId}",
+        "definition": {
+          "entityName": "TicketType",
+          "schema": {
+            "$ref": "#/backend/entities/TicketType"
+          },
+          "description": "Defines ticket types for public events. Inherits public readability from the parent event. Includes denormalized 'organizerId' and 'eventId' for authorization independence.",
+          "params": [
+            {
+              "name": "eventId",
+              "description": "The unique ID of the parent public event."
+            },
+            {
+              "name": "ticketTypeId",
+              "description": "The unique ID of the ticket type."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/organizers/{organizerId}/draft_events/{eventId}/ticket_types/{ticketTypeId}",
+        "definition": {
+          "entityName": "TicketType",
+          "schema": {
+            "$ref": "#/backend/entities/TicketType"
+          },
+          "description": "Defines ticket types for draft events. Secured by the hierarchical path; only the owning organizer can access. Includes 'eventId' for contextual reference.",
+          "params": [
+            {
+              "name": "organizerId",
+              "description": "The unique ID of the organizer who owns the parent draft event."
+            },
+            {
+              "name": "eventId",
+              "description": "The unique ID of the parent draft event."
+            },
+            {
+              "name": "ticketTypeId",
+              "description": "The unique ID of the ticket type."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/event_registrations/{registrationId}",
+        "definition": {
+          "entityName": "EventRegistration",
+          "schema": {
+            "$ref": "#/backend/entities/EventRegistration"
+          },
+          "description": "Records customer registrations for events. Includes denormalized 'customerId' and 'organizerId' (from the event) for authorization independence, allowing customers to view their own, and organizers to view registrations for their events.",
+          "params": [
+            {
+              "name": "registrationId",
+              "description": "The unique ID of the event registration."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/transactions/{transactionId}",
+        "definition": {
+          "entityName": "Transaction",
+          "schema": {
+            "$ref": "#/backend/entities/Transaction"
+          },
+          "description": "Records all financial transactions. Includes denormalized 'customerId' and 'organizerId' (from related event registration) for authorization independence, allowing customers to view their own, and organizers to view transactions for their events.",
+          "params": [
+            {
+              "name": "transactionId",
+              "description": "The unique ID of the transaction."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/organizers/{organizerId}/payouts/{payoutId}",
+        "definition": {
+          "entityName": "Payout",
+          "schema": {
+            "$ref": "#/backend/entities/Payout"
+          },
+          "description": "Records payouts to organizers. Secured by the path, ensuring only the associated organizer (or Super Admin) can access their payouts. Includes 'organizerId' in document for clarity.",
+          "params": [
+            {
+              "name": "organizerId",
+              "description": "The unique ID of the organizer receiving the payout."
+            },
+            {
+              "name": "payoutId",
+              "description": "The unique ID of the payout."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/refunds/{refundId}",
+        "definition": {
+          "entityName": "Refund",
+          "schema": {
+            "$ref": "#/backend/entities/Refund"
+          },
+          "description": "Records refunds. Includes denormalized 'customerId' and 'organizerId' (from the original transaction/event) for authorization independence, enabling customers/organizers to view relevant refunds.",
+          "params": [
+            {
+              "name": "refundId",
+              "description": "The unique ID of the refund."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/commission_settings/{settingId}",
+        "definition": {
+          "entityName": "CommissionSetting",
+          "schema": {
+            "$ref": "#/backend/entities/CommissionSetting"
+          },
+          "description": "Configures platform and organizer-specific commission rates. Includes 'organizerId' if applicable for targeted settings and authorization.",
+          "params": [
+            {
+              "name": "settingId",
+              "description": "The unique ID of the commission setting."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/promo_codes/{promoCodeId}",
+        "definition": {
+          "entityName": "PromoCode",
+          "schema": {
+            "$ref": "#/backend/entities/PromoCode"
+          },
+          "description": "Manages promotional codes. Includes references to `appliesToEventIds` and `appliesToCategoryIds` for conditional application.",
+          "params": [
+            {
+              "name": "promoCodeId",
+              "description": "The unique ID of the promo code."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/campaigns/{campaignId}",
+        "definition": {
+          "entityName": "Campaign",
+          "schema": {
+            "$ref": "#/backend/entities/Campaign"
+          },
+          "description": "Manages marketing campaigns. Primarily managed by Super Admins or Company Managers.",
+          "params": [
+            {
+              "name": "campaignId",
+              "description": "The unique ID of the campaign."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/notification_templates/{templateId}",
+        "definition": {
+          "entityName": "NotificationTemplate",
+          "schema": {
+            "$ref": "#/backend/entities/NotificationTemplate"
+          },
+          "description": "Stores templates for various types of notifications. Managed by Super Admins.",
+          "params": [
+            {
+              "name": "templateId",
+              "description": "The unique ID of the notification template."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/banners/{bannerId}",
+        "definition": {
+          "entityName": "Banner",
+          "schema": {
+            "$ref": "#/backend/entities/Banner"
+          },
+          "description": "Manages promotional banners displayed across the platform. Managed by Super Admins.",
+          "params": [
+            {
+              "name": "bannerId",
+              "description": "The unique ID of the banner."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/fraud_logs/{logId}",
+        "definition": {
+          "entityName": "FraudLog",
+          "schema": {
+            "$ref": "#/backend/entities/FraudLog"
+          },
+          "description": "Records potential fraudulent activities. Primarily append-only and read-only by Super Admins. Includes 'userId' and 'transactionId' for context, and potentially denormalized 'organizerId' if specific organizer access is required.",
+          "params": [
+            {
+              "name": "logId",
+              "description": "The unique ID of the fraud log entry."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/ip_logs/{logId}",
+        "definition": {
+          "entityName": "IPLog",
+          "schema": {
+            "$ref": "#/backend/entities/IPLog"
+          },
+          "description": "Logs IP address activity. Primarily append-only and read-only by Super Admins. Includes 'userId' for context.",
+          "params": [
+            {
+              "name": "logId",
+              "description": "The unique ID of the IP log entry."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/audit_logs/{logId}",
+        "definition": {
+          "entityName": "AuditLog",
+          "schema": {
+            "$ref": "#/backend/entities/AuditLog"
+          },
+          "description": "Maintains an audit trail of administrative actions. Primarily append-only and read-only by Super Admins. Includes 'userId' for the actor.",
+          "params": [
+            {
+              "name": "logId",
+              "description": "The unique ID of the audit log entry."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/system_settings/{settingId}",
+        "definition": {
+          "entityName": "SystemSetting",
+          "schema": {
+            "$ref": "#/backend/entities/SystemSetting"
+          },
+          "description": "Stores platform-wide configurations. Managed by Super Admins.",
+          "params": [
+            {
+              "name": "settingId",
+              "description": "The unique ID of the system setting (e.g., a specific key like 'maintenanceMode')."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/payment_gateway_settings/{settingId}",
+        "definition": {
+          "entityName": "PaymentGatewaySetting",
+          "schema": {
+            "$ref": "#/backend/entities/PaymentGatewaySetting"
+          },
+          "description": "Configures payment gateway integrations. Sensitive data, managed by Super Admins.",
+          "params": [
+            {
+              "name": "settingId",
+              "description": "The unique ID of the payment gateway setting."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/tax_currency_settings/{settingId}",
+        "definition": {
+          "entityName": "TaxCurrencySetting",
+          "schema": {
+            "$ref": "#/backend/entities/TaxCurrencySetting"
+          },
+          "description": "Manages tax rates and currency configurations. Managed by Super Admins.",
+          "params": [
+            {
+              "name": "settingId",
+              "description": "The unique ID of the tax/currency setting."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/api_settings/{settingId}",
+        "definition": {
+          "entityName": "ApiSetting",
+          "schema": {
+            "$ref": "#/backend/entities/ApiSetting"
+          },
+          "description": "Stores API keys and configurations for external services. Sensitive data, managed by Super Admins.",
+          "params": [
+            {
+              "name": "settingId",
+              "description": "The unique ID of the API setting."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/seo_settings/{settingId}",
+        "definition": {
+          "entityName": "SeoSetting",
+          "schema": {
+            "$ref": "#/backend/entities/SeoSetting"
+          },
+          "description": "Manages SEO settings for various pages. Managed by Super Admins.",
+          "params": [
+            {
+              "name": "settingId",
+              "description": "The unique ID of the SEO setting."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/events_public/{eventId}/registration_settings/{settingId}",
+        "definition": {
+          "entityName": "EventRegistrationSetting",
+          "schema": {
+            "$ref": "#/backend/entities/EventRegistrationSetting"
+          },
+          "description": "Configures registration settings for public events. Inherits public readability from the parent event. Includes denormalized 'organizerId' and 'eventId' for authorization independence.",
+          "params": [
+            {
+              "name": "eventId",
+              "description": "The unique ID of the parent public event."
+            },
+            {
+              "name": "settingId",
+              "description": "The unique ID of the event registration setting."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/organizers/{organizerId}/draft_events/{eventId}/registration_settings/{settingId}",
+        "definition": {
+          "entityName": "EventRegistrationSetting",
+          "schema": {
+            "$ref": "#/backend/entities/EventRegistrationSetting"
+          },
+          "description": "Configures registration settings for draft events. Secured by the hierarchical path; only the owning organizer can access. Includes 'eventId' for contextual reference.",
+          "params": [
+            {
+              "name": "organizerId",
+              "description": "The unique ID of the organizer who owns the parent draft event."
+            },
+            {
+              "name": "eventId",
+              "description": "The unique ID of the parent draft event."
+            },
+            {
+              "name": "settingId",
+              "description": "The unique ID of the event registration setting."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The recommended Firestore structure prioritizes Authorization Independence and Structural Segregation to ensure robust, debuggable security rules and efficient querying, aligning with all core design principles and strategy mandates. \n\n**Authorization Independence via Denormalization:**\nThis is achieved by strategically duplicating authorization-relevant fields into documents at lower levels of the hierarchy, preventing the need for `get()` calls in Firestore Security Rules. \n*   For `EventRegistration` and `Transaction` documents, the `organizerId` (derived from the associated Event) and `customerId` are explicitly stored within the document itself. This allows a customer to query their own registrations/transactions (`customerId == request.auth.uid`) and an organizer to query registrations/transactions for their events (`organizerId == request.auth.uid`) without performing expensive cross-collection `get()` operations on parent documents.\n*   Similarly, for `TicketType` and `EventRegistrationSetting` documents within the `/events_public/{eventId}` path, the `organizerId` is denormalized directly into each document. This means a rule can check `resource.data.organizerId == request.auth.uid` without needing to `get()` the parent `Event` document.\n*   `Company` documents include a `members` map (`{uid: 'role'}`) for direct access checks, avoiding `get()` for manager authorization.\n*   Global administrative entities (e.g., `CommissionSetting`, `PromoCode`, `FraudLog`) that can be associated with an `organizerId` or `userId` (for managers) also include these IDs for direct filtering and authorization.\n\n**Structural Segregation for QAPs (Query-As-Policy):**\nThis design separates data based on its security posture, which directly supports secure `list` operations (QAPs). \n*   **Events:** Events are segregated into two primary paths:\n    *   `/events_public/{eventId}`: Contains events that are publicly visible and queryable (e.g., `status: 'Approved'`, `status: 'Sold Out'`). These documents are world-readable, and authorization for modification is handled by denormalized `organizerId` or Super Admin status.\n    *   `/organizers/{organizerId}/draft_events/{eventId}`: Stores events in `Draft` or `Pending Approval` status. These events are implicitly secured by their hierarchical path; only the `organizerId` in the path (which must match `request.auth.uid`) or a Super Admin can read/write them. When an event is approved, it is moved (via a server-side transaction) from `draft_events` to `events_public`.\n*   **Ticket Types & Registration Settings:** Following the event segregation, `TicketType` and `EventRegistrationSetting` entities are subcollections of their respective event types. This means public ticket types are under `/events_public/{eventId}/ticket_types/{ticketTypeId}` and draft-related ones under `/organizers/{organizerId}/draft_events/{eventId}/ticket_types/{ticketTypeId}`, inheriting the security posture of their parent event.\n\nThis segregation simplifies rules significantly. For example, `allow read: if true;` on `/events_public` is safe because only publicly consumable data resides there. Conversely, rules for `/organizers/{organizerId}/draft_events` can simply check `allow read, write: if request.auth.uid == organizerId;`.\n\n**DBAC and Consistent Access Modeling:**\n*   **Private Data:** User-owned profiles (`Organizer`, `Customer`) are stored in top-level collections (`/organizers/{organizerId}`, `/customers/{customerId}`) with a `userId` field to directly link to `request.auth.uid` for ownership checks, as `organizerId` and `customerId` are expected to be the same as `request.auth.uid` for 1:1 user-profiles. This makes `request.auth.uid == resource.data.userId` a simple and robust rule.\n*   **Global Roles:** Dedicated collections like `/super_admins/{userId}` (using `userId` as the document ID) allow for explicit 'existence over content' checks in rules (e.g., `get(/super_admins/$(request.auth.uid)).exists()`), simplifying global admin authorization without custom claims.\n*   **N:N Relationships:** For entities like `EventRegistration`, `Transaction`, `Refund`, denormalizing relevant `customerId` and `organizerId` allows for efficient querying and robust security rules for multiple actors (customer, organizer, admin) on a single document.\n\nOverall, this structure provides clear ownership, explicit authorization fields, and distinct security zones, leading to concise, understandable, and highly performant Firestore Security Rules."
+  }
+}
