@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -15,7 +16,8 @@ import {
   Settings,
   ChevronRight,
   LogOut,
-  UserCircle
+  UserCircle,
+  Calendar
 } from "lucide-react"
 
 import {
@@ -47,6 +49,8 @@ const items = [
     iconColor: "text-indigo-500",
     items: [
       { title: "Platform Overview", url: "/" },
+      { title: "Organizer Dashboard", url: "/organizer" },
+      { title: "Manager Dashboard", url: "/manager" },
       { title: "Today's Sales", url: "/dashboard/sales" },
       { title: "System warnings", url: "/dashboard/alerts" },
     ],
@@ -205,7 +209,7 @@ export function AppSidebar() {
           <SidebarGroupLabel className="text-sidebar-foreground/50">Navigation</SidebarGroupLabel>
           <SidebarMenu>
             {items.map((item) => (
-              <Collapsible key={item.title} asChild className="group/collapsible">
+              <Collapsible key={item.title} asChild className="group/collapsible" defaultOpen={pathname.startsWith(item.url) || item.items?.some(sub => pathname === sub.url)}>
                 <SidebarMenuItem>
                   <CollapsibleTrigger asChild>
                     <SidebarMenuButton tooltip={item.title} isActive={pathname === item.url || (item.items?.some(sub => pathname === sub.url))}>
