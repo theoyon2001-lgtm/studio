@@ -1,4 +1,3 @@
-
 "use client"
 
 import * as React from "react"
@@ -49,7 +48,7 @@ const items = [
     items: [
       { title: "Platform Overview", url: "/" },
       { title: "Today's Sales", url: "/dashboard/sales" },
-      { title: "System Alerts", url: "/dashboard/alerts" },
+      { title: "System warnings", url: "/dashboard/alerts" },
     ],
   },
   {
