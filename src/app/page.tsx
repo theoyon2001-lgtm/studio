@@ -1,29 +1,23 @@
-
 "use client"
 
 import { useState, useEffect } from "react"
 import { DashboardShell } from "@/components/dashboard-shell"
-import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { 
   TrendingUp, 
-  Users, 
   Calendar, 
   DollarSign, 
   Ticket, 
-  AlertCircle,
   ArrowUpRight,
   ArrowDownRight,
   Sparkles,
-  Search,
-  Filter,
   Download,
-  MoreVertical,
   Activity,
   Zap,
   CheckCircle2,
-  Plus
+  Plus,
+  MoreVertical
 } from "lucide-react"
 import { 
   Area, 
@@ -35,9 +29,7 @@ import {
   Tooltip, 
   PieChart, 
   Pie, 
-  Cell,
-  BarChart,
-  Bar
+  Cell
 } from "recharts"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { useProfile } from "@/components/profile-provider"
@@ -147,47 +139,40 @@ export default function Dashboard() {
 
   return (
     <DashboardShell>
-      {/* Decorative background elements for a colorful dashboard */}
-      <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none opacity-20">
+      <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none opacity-10">
         <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary rounded-full blur-[120px]" />
         <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-accent rounded-full blur-[120px]" />
       </div>
 
-      <div className="flex flex-col gap-8 max-w-7xl mx-auto relative">
-        {/* Header Section: Catchy & Personalized */}
-        <div className="flex flex-col md:flex-row justify-between items-end md:items-center gap-6 pb-2">
-          <div className="flex items-center gap-6">
-            <div className="relative group">
-              <div className="h-20 w-20 rounded-full overflow-hidden border-4 border-white shadow-xl ring-4 ring-primary/5 transition-transform duration-500 group-hover:scale-105">
-                <Avatar className="h-full w-full">
-                  <AvatarImage src={profileImage} alt={adminName} className="object-cover" />
-                  <AvatarFallback className="bg-primary text-white font-bold text-xl">{adminName.charAt(0)}</AvatarFallback>
-                </Avatar>
-              </div>
-              <div className="absolute bottom-1 right-1 h-6 w-6 bg-emerald-500 rounded-full border-2 border-white flex items-center justify-center shadow-md">
-                <div className="h-2 w-2 rounded-full bg-white animate-pulse" />
-              </div>
+      <div className="flex flex-col gap-6 md:gap-8 max-w-7xl mx-auto relative">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+          <div className="flex items-center gap-4 md:gap-6">
+            <div className="h-16 w-16 md:h-20 md:w-20 rounded-full p-1 bg-gradient-to-tr from-primary to-accent shadow-xl shrink-0">
+              <Avatar className="h-full w-full border-2 border-white">
+                <AvatarImage src={profileImage} alt={adminName} className="object-cover" />
+                <AvatarFallback className="bg-primary text-white font-bold text-xl">{adminName.charAt(0)}</AvatarFallback>
+              </Avatar>
             </div>
             <div>
-              <div className="flex flex-col">
-                <span className="text-xs font-bold text-muted-foreground uppercase tracking-widest mb-1">{greeting}</span>
-                <h1 className="text-4xl font-black tracking-tight bg-gradient-to-r from-primary via-purple-600 to-accent bg-clip-text text-transparent drop-shadow-[0_0_15px_rgba(34,66,147,0.2)] whitespace-nowrap">
+              <h1 className="text-2xl md:text-4xl font-black tracking-tight flex flex-wrap items-center gap-x-3">
+                <span className="text-slate-500 font-medium">{greeting},</span>
+                <span className="bg-gradient-to-r from-primary via-purple-600 to-accent bg-clip-text text-transparent drop-shadow-sm">
                   {adminName}
-                </h1>
-              </div>
-              <p className="text-muted-foreground text-xs mt-1.5 font-medium italic">Here is what is happening with Ticket Kinun today.</p>
+                </span>
+              </h1>
+              <p className="text-muted-foreground text-xs md:text-sm mt-1 font-medium italic">Monitor platform growth and handle critical operations.</p>
             </div>
           </div>
           
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 w-full md:w-auto">
             <Button 
               variant="outline" 
-              className="rounded-xl h-11 px-5 border-slate-200 bg-white hover:bg-slate-50 font-bold text-slate-600"
+              className="flex-1 md:flex-none rounded-xl h-10 px-5 border-slate-200 bg-white hover:bg-slate-50 font-bold text-slate-600"
               onClick={handleExport}
             >
               <Download className="h-4 w-4 mr-2" /> Export
             </Button>
-            <Button asChild className="rounded-xl h-11 px-6 bg-primary hover:bg-primary/90 text-white font-bold shadow-xl shadow-primary/20 border-b-4 border-primary/20 active:border-b-0 transition-all">
+            <Button asChild className="flex-1 md:flex-none rounded-xl h-10 px-6 bg-primary hover:bg-primary/90 text-white font-bold shadow-lg shadow-primary/20">
               <Link href="/events/create">
                 <Plus className="h-4 w-4 mr-2" /> Create Event
               </Link>
@@ -195,18 +180,16 @@ export default function Dashboard() {
           </div>
         </div>
 
-        {/* Stats Grid */}
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4 relative z-10">
+        <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 relative z-10">
           {stats.map((stat) => (
             <Card key={stat.title} className="overflow-hidden border-none shadow-sm transition-all hover:shadow-md group relative">
-              <div className={`absolute inset-0 bg-gradient-to-br ${stat.accent} opacity-50 group-hover:opacity-100 transition-opacity`} />
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 relative z-10">
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{stat.title}</CardTitle>
-                <div className={`${stat.bg} ${stat.color} p-2 rounded-lg shadow-sm`}>
+                <div className={cn(stat.bg, stat.color, "p-2 rounded-lg shadow-sm")}>
                   <stat.icon className="h-4 w-4" />
                 </div>
               </CardHeader>
-              <CardContent className="relative z-10">
+              <CardContent>
                 <div className="text-2xl font-bold">{stat.value}</div>
                 <div className="flex items-center mt-1">
                   {stat.trend === "up" ? (
@@ -214,7 +197,7 @@ export default function Dashboard() {
                   ) : stat.trend === "down" ? (
                     <ArrowDownRight className="h-3 w-3 text-rose-500 mr-1" />
                   ) : null}
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-[10px] md:text-xs text-muted-foreground truncate">
                     {stat.description}
                   </p>
                 </div>
@@ -223,57 +206,30 @@ export default function Dashboard() {
           ))}
         </div>
 
-        {/* Main Analytics Section */}
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-7 relative z-10">
+        <div className="grid gap-6 grid-cols-1 lg:grid-cols-7 relative z-10">
           <Card className="lg:col-span-4 border-none shadow-sm overflow-hidden bg-white/80 backdrop-blur-sm">
-            <CardHeader className="bg-slate-50/50 border-b">
-              <div className="flex items-center justify-between">
-                <div>
-                  <CardTitle className="text-lg">Revenue Performance</CardTitle>
-                  <CardDescription>Monthly ticket volume and earnings trends.</CardDescription>
-                </div>
-                <div className="flex gap-1">
-                  <Button variant="ghost" size="sm" className="h-8 text-xs font-bold text-primary bg-primary/5">6M</Button>
-                  <Button variant="ghost" size="sm" className="h-8 text-xs">1Y</Button>
-                </div>
+            <CardHeader className="bg-slate-50/50 border-b flex flex-row items-center justify-between py-4">
+              <div>
+                <CardTitle className="text-lg">Revenue Performance</CardTitle>
+                <CardDescription className="hidden sm:block">Monthly ticket volume and earnings trends.</CardDescription>
               </div>
+              <Badge variant="secondary" className="bg-primary/5 text-primary border-primary/10">LIVE DATA</Badge>
             </CardHeader>
             <CardContent className="pt-6">
-              <div className="h-[350px] w-full">
+              <div className="h-[300px] w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <AreaChart data={revenueData}>
                     <defs>
                       <linearGradient id="colorRevenue" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#7C3AED" stopOpacity={0.15}/>
-                        <stop offset="95%" stopColor="#7C3AED" stopOpacity={0}/>
+                        <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.15}/>
+                        <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0}/>
                       </linearGradient>
                     </defs>
                     <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f0f0f0" />
-                    <XAxis 
-                      dataKey="name" 
-                      stroke="#888888" 
-                      fontSize={12} 
-                      tickLine={false} 
-                      axisLine={false} 
-                    />
-                    <YAxis 
-                      stroke="#888888" 
-                      fontSize={12} 
-                      tickLine={false} 
-                      axisLine={false} 
-                      tickFormatter={(v) => `$${v/1000}k`}
-                    />
-                    <Tooltip 
-                      contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 8px 30px rgba(0,0,0,0.12)', backdropBlur: '8px' }}
-                    />
-                    <Area 
-                      type="monotone" 
-                      dataKey="total" 
-                      stroke="#7C3AED" 
-                      fillOpacity={1} 
-                      fill="url(#colorRevenue)" 
-                      strokeWidth={3}
-                    />
+                    <XAxis dataKey="name" stroke="#888888" fontSize={12} tickLine={false} axisLine={false} />
+                    <YAxis stroke="#888888" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(v) => `$${v/1000}k`} />
+                    <Tooltip contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 8px 30px rgba(0,0,0,0.12)' }} />
+                    <Area type="monotone" dataKey="total" stroke="hsl(var(--primary))" fillOpacity={1} fill="url(#colorRevenue)" strokeWidth={3} />
                   </AreaChart>
                 </ResponsiveContainer>
               </div>
@@ -283,21 +239,13 @@ export default function Dashboard() {
           <Card className="lg:col-span-3 border-none shadow-sm bg-white/80 backdrop-blur-sm overflow-hidden">
             <CardHeader className="bg-slate-50/50 border-b">
               <CardTitle className="text-lg">Sales by Category</CardTitle>
-              <CardDescription>Distribution of revenue across event types.</CardDescription>
+              <CardDescription>Revenue distribution per sector.</CardDescription>
             </CardHeader>
             <CardContent className="pt-6 flex flex-col items-center">
-              <div className="h-[250px] w-full">
+              <div className="h-[220px] w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <PieChart>
-                    <Pie
-                      data={categoryData}
-                      cx="50%"
-                      cy="50%"
-                      innerRadius={60}
-                      outerRadius={80}
-                      paddingAngle={5}
-                      dataKey="value"
-                    >
+                    <Pie data={categoryData} cx="50%" cy="50%" innerRadius={60} outerRadius={80} paddingAngle={5} dataKey="value">
                       {categoryData.map((entry, index) => (
                         <Cell key={`cell-${index}`} fill={entry.color} />
                       ))}
@@ -308,7 +256,7 @@ export default function Dashboard() {
               </div>
               <div className="w-full space-y-2 mt-4 px-4">
                 {categoryData.map((item) => (
-                  <div key={item.name} className="flex items-center justify-between text-sm">
+                  <div key={item.name} className="flex items-center justify-between text-xs">
                     <div className="flex items-center gap-2">
                       <div className="h-2.5 w-2.5 rounded-full shadow-sm" style={{ backgroundColor: item.color }} />
                       <span className="text-slate-600 font-medium">{item.name}</span>
@@ -321,48 +269,45 @@ export default function Dashboard() {
           </Card>
         </div>
 
-        {/* Secondary Grid: Activity & Top Events */}
-        <div className="grid gap-6 lg:grid-cols-5 mb-10 relative z-10">
-          <Card className="lg:col-span-3 border-none shadow-sm bg-white/80 backdrop-blur-sm">
-            <CardHeader className="flex flex-row items-center justify-between">
+        <div className="grid gap-6 grid-cols-1 lg:grid-cols-5 mb-10 relative z-10">
+          <Card className="lg:col-span-3 border-none shadow-sm bg-white/80 backdrop-blur-sm overflow-hidden">
+            <CardHeader className="flex flex-row items-center justify-between border-b bg-slate-50/50 py-4">
               <div>
                 <CardTitle className="text-lg">Recent Activity</CardTitle>
-                <CardDescription>Latest platform-wide operations and transactions.</CardDescription>
+                <CardDescription className="hidden sm:block">Latest platform operations.</CardDescription>
               </div>
-              <Button variant="ghost" size="sm" className="text-primary font-bold hover:bg-primary/5">View Audit Logs</Button>
+              <Button variant="ghost" size="sm" className="text-primary font-bold">View Audit Logs</Button>
             </CardHeader>
-            <CardContent>
-              <div className="space-y-6">
+            <CardContent className="p-0">
+              <div className="divide-y divide-slate-100">
                 {[
-                  { user: "Emma Wilson", action: "purchased 4 VIP tickets", event: "Tomorrowland 2024", time: "2m ago", initials: "EW", color: "bg-blue-100 text-blue-600" },
-                  { user: "LiveNation Global", action: "published a new event", event: "Summer Jazz Night", time: "15m ago", initials: "LN", color: "bg-orange-100 text-orange-600" },
-                  { user: "Michael Ross", action: "refund requested ($450)", event: "Tech Summit", time: "1h ago", initials: "MR", color: "bg-rose-100 text-rose-600" },
-                  { user: "System", action: "automatically approved event", event: "Local Meetup #4", time: "2h ago", initials: "SY", color: "bg-emerald-100 text-emerald-600" },
+                  { user: "Emma Wilson", action: "purchased 4 VIP tickets", event: "Tomorrowland 2024", time: "2m ago", color: "bg-blue-100 text-blue-600", initial: "EW" },
+                  { user: "LiveNation Global", action: "published event", event: "Summer Jazz Night", time: "15m ago", color: "bg-orange-100 text-orange-600", initial: "LN" },
+                  { user: "Michael Ross", action: "refund requested", event: "Tech Summit", time: "1h ago", color: "bg-rose-100 text-rose-600", initial: "MR" },
+                  { user: "System", action: "auto-approved", event: "Local Meetup #4", time: "2h ago", color: "bg-emerald-100 text-emerald-600", initial: "SY" },
                 ].map((item, i) => (
-                  <div key={i} className="flex items-center gap-4 group cursor-pointer p-2 rounded-xl hover:bg-slate-50 transition-colors">
-                    <Avatar className={`h-10 w-10 ${item.color} shadow-sm border border-white`}>
-                      <AvatarFallback className="font-bold text-xs">{item.initials}</AvatarFallback>
+                  <div key={i} className="flex items-center gap-4 p-4 hover:bg-slate-50/50 transition-colors">
+                    <Avatar className={cn("h-10 w-10 border border-white shadow-sm", item.color)}>
+                      <AvatarFallback className="font-bold text-xs">{item.initial}</AvatarFallback>
                     </Avatar>
-                    <div className="flex-1 space-y-0.5">
+                    <div className="flex-1 min-w-0">
                       <p className="text-sm">
                         <span className="font-bold text-slate-900">{item.user}</span>
                         <span className="text-slate-500 mx-1">{item.action}</span>
                       </p>
-                      <p className="text-xs text-muted-foreground flex items-center gap-1">
+                      <p className="text-[10px] text-muted-foreground flex items-center gap-1 mt-0.5 truncate">
                         <Calendar className="h-3 w-3 text-primary" /> {item.event} • {item.time}
                       </p>
                     </div>
-                    <Button variant="ghost" size="icon" className="h-8 w-8 opacity-0 group-hover:opacity-100 transition-opacity">
-                      <MoreVertical className="h-4 w-4 text-slate-400" />
-                    </Button>
+                    <MoreVertical className="h-4 w-4 text-slate-300 hidden sm:block shrink-0" />
                   </div>
                 ))}
               </div>
             </CardContent>
           </Card>
 
-          <Card className="lg:col-span-2 border-none shadow-sm bg-[#2D1B69] text-white overflow-hidden group">
-            <div className="absolute -top-12 -right-12 w-48 h-48 bg-accent/20 rounded-full blur-2xl group-hover:bg-accent/30 transition-colors" />
+          <Card className="lg:col-span-2 border-none shadow-sm bg-primary text-white overflow-hidden group">
+            <div className="absolute -top-12 -right-12 w-48 h-48 bg-accent/20 rounded-full blur-2xl group-hover:bg-accent/30 transition-all duration-500" />
             <CardHeader className="relative z-10">
               <div className="flex items-center gap-2 mb-1">
                 <Sparkles className="h-5 w-5 text-amber-400 fill-amber-400" />
@@ -371,7 +316,7 @@ export default function Dashboard() {
               <CardDescription className="text-blue-100/70">Synthesized strategy based on live data.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-6 relative z-10">
-              <div className="bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/10 hover:bg-white/15 transition-colors">
+              <div className="bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/10">
                 <h4 className="text-xs font-bold uppercase tracking-widest text-amber-400 mb-2 flex items-center gap-2">
                   <TrendingUp className="h-3 w-3" /> High Potential
                 </h4>
@@ -379,9 +324,9 @@ export default function Dashboard() {
                   "Tomorrowland 2024" is trending at <span className="font-bold text-amber-400">98% velocity</span>. Consider opening additional waitlist slots.
                 </p>
               </div>
-              <div className="bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/10 hover:bg-white/15 transition-colors">
+              <div className="bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/10">
                 <h4 className="text-xs font-bold uppercase tracking-widest text-blue-300 mb-2 flex items-center gap-2">
-                  <Zap className="h-3 w-3" /> Revenue Optimization
+                  <Zap className="h-3 w-3" /> Optimization
                 </h4>
                 <p className="text-sm leading-relaxed italic">
                   Marketing conversion for "Tech Summit" peaked. Automated retargeting for the 'New Leads' segment is recommended.
@@ -389,7 +334,7 @@ export default function Dashboard() {
               </div>
             </CardContent>
             <CardFooter className="relative z-10">
-              <Button variant="secondary" className="w-full font-bold h-11 bg-white hover:bg-white/90 text-[#2D1B69] shadow-lg shadow-black/10">
+              <Button variant="secondary" className="w-full font-bold h-11 bg-white hover:bg-white/90 text-primary shadow-lg">
                 Run Strategic Audit
               </Button>
             </CardFooter>
