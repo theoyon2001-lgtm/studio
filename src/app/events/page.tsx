@@ -12,10 +12,11 @@ import {
   TableHeader, 
   TableRow 
 } from "@/components/ui/table"
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
 import { 
   Search, 
   Plus, 
@@ -28,68 +29,92 @@ import {
   Eye,
   Edit3,
   Trash2,
-  Download
+  Download,
+  Loader2,
+  Save
 } from "lucide-react"
 import Image from "next/image"
+import { useToast } from "@/hooks/use-toast"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+
+const initialEvents = [
+  { 
+    id: "482910", 
+    name: "Tomorrowland 2024", 
+    organizer: "LiveNation", 
+    category: "Music", 
+    status: "Approved", 
+    date: "July 15, 2024",
+    venue: "Boom, Belgium",
+    image: "https://picsum.photos/seed/event1/800/600",
+    ticketsSold: "98%"
+  },
+  { 
+    id: "992102", 
+    name: "Global Tech Summit", 
+    organizer: "TechConf Global", 
+    category: "Conference", 
+    status: "Pending", 
+    date: "Sept 10, 2024",
+    venue: "Convention Center, SF",
+    image: "https://picsum.photos/seed/event2/800/600",
+    ticketsSold: "45%"
+  },
+  { 
+    id: "110293", 
+    name: "Indie Film Festival", 
+    organizer: "ArtHouse Collective", 
+    category: "Cinema", 
+    status: "Approved", 
+    date: "August 05, 2024",
+    venue: "The Grand Theatre, NY",
+    image: "https://picsum.photos/seed/event3/800/600",
+    ticketsSold: "72%"
+  },
+  { 
+    id: "552918", 
+    name: "Charity Gala 2024", 
+    organizer: "Helping Hands", 
+    category: "Gala", 
+    status: "Rejected", 
+    date: "Oct 12, 2024",
+    venue: "Hilton Ballroom",
+    image: "https://picsum.photos/seed/event4/800/600",
+    ticketsSold: "0%"
+  },
+  { 
+    id: "882104", 
+    name: "Summer Food Expo", 
+    organizer: "Gourmet Group", 
+    category: "Food & Drink", 
+    status: "Approved", 
+    date: "June 20, 2024",
+    venue: "Exhibition Park",
+    image: "https://picsum.photos/seed/event5/800/600",
+    ticketsSold: "88%"
+  },
+]
 
 export default function EventsPage() {
-  const events = [
-    { 
-      id: "482910", 
-      name: "Tomorrowland 2024", 
-      organizer: "LiveNation", 
-      category: "Music", 
-      status: "Approved", 
-      date: "July 15, 2024",
-      venue: "Boom, Belgium",
-      image: "https://picsum.photos/seed/event1/800/600",
-      ticketsSold: "98%"
-    },
-    { 
-      id: "992102", 
-      name: "Global Tech Summit", 
-      organizer: "TechConf Global", 
-      category: "Conference", 
-      status: "Pending", 
-      date: "Sept 10, 2024",
-      venue: "Convention Center, SF",
-      image: "https://picsum.photos/seed/event2/800/600",
-      ticketsSold: "45%"
-    },
-    { 
-      id: "110293", 
-      name: "Indie Film Festival", 
-      organizer: "ArtHouse Collective", 
-      category: "Cinema", 
-      status: "Approved", 
-      date: "August 05, 2024",
-      venue: "The Grand Theatre, NY",
-      image: "https://picsum.photos/seed/event3/800/600",
-      ticketsSold: "72%"
-    },
-    { 
-      id: "552918", 
-      name: "Charity Gala 2024", 
-      organizer: "Helping Hands", 
-      category: "Gala", 
-      status: "Rejected", 
-      date: "Oct 12, 2024",
-      venue: "Hilton Ballroom",
-      image: "https://picsum.photos/seed/event4/800/600",
-      ticketsSold: "0%"
-    },
-    { 
-      id: "882104", 
-      name: "Summer Food Expo", 
-      organizer: "Gourmet Group", 
-      category: "Food & Drink", 
-      status: "Approved", 
-      date: "June 20, 2024",
-      venue: "Exhibition Park",
-      image: "https://picsum.photos/seed/event5/800/600",
-      ticketsSold: "88%"
-    },
-  ]
+  const { toast } = useToast()
+  const [events, setEvents] = useState(initialEvents)
+  const [searchTerm, setSearchTerm] = useState("")
+  const [editingEvent, setEditingEvent] = useState<typeof initialEvents[0] | null>(null)
+  const [isSaving, setIsSaving] = useState(false)
 
   const handleExportCSV = () => {
     const headers = ["ID", "Event Name", "Organizer", "Category", "Status", "Date", "Venue", "Tickets Sold"]
@@ -143,6 +168,38 @@ export default function EventsPage() {
     }
   }
 
+  const handleSaveEdit = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!editingEvent) return
+    
+    setIsSaving(true)
+    setTimeout(() => {
+      setEvents(prev => prev.map(evt => evt.id === editingEvent.id ? editingEvent : evt))
+      setIsSaving(false)
+      setEditingEvent(null)
+      toast({
+        title: "Event Updated",
+        description: "Event record has been successfully updated.",
+        className: "bg-emerald-50 border-emerald-200 text-emerald-900",
+      })
+    }, 1000)
+  }
+
+  const handleDelete = (id: string, name: string) => {
+    setEvents(prev => prev.filter(evt => evt.id !== id))
+    toast({
+      title: "Event Deleted",
+      description: `${name} has been removed from the platform.`,
+      variant: "destructive"
+    })
+  }
+
+  const filteredEvents = events.filter(evt => 
+    evt.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
+    evt.organizer.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    evt.id.includes(searchTerm)
+  )
+
   return (
     <DashboardShell>
       <div className="flex flex-col gap-6">
@@ -167,13 +224,15 @@ export default function EventsPage() {
           <Card className="border-none shadow-sm bg-white">
             <CardContent className="pt-6">
               <div className="text-sm font-medium text-muted-foreground">Total Events</div>
-              <div className="text-2xl font-bold">1,284</div>
+              <div className="text-2xl font-bold">{events.length}</div>
             </CardContent>
           </Card>
           <Card className="border-none shadow-sm bg-white">
             <CardContent className="pt-6">
               <div className="text-sm font-medium text-muted-foreground">Pending Approval</div>
-              <div className="text-2xl font-bold text-orange-600">24</div>
+              <div className="text-2xl font-bold text-orange-600">
+                {events.filter(e => e.status === "Pending").length}
+              </div>
             </CardContent>
           </Card>
           <Card className="border-none shadow-sm bg-white">
@@ -200,7 +259,12 @@ export default function EventsPage() {
               <div className="flex items-center gap-2">
                 <div className="relative w-full md:w-64">
                   <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                  <Input placeholder="Search event or organizer..." className="pl-8 h-9" />
+                  <Input 
+                    placeholder="Search event or organizer..." 
+                    className="pl-8 h-9" 
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                  />
                 </div>
                 <Button variant="outline" size="sm">
                   <Filter className="h-4 w-4 mr-2" /> Filter
@@ -222,7 +286,7 @@ export default function EventsPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {events.map((event) => (
+                {filteredEvents.map((event) => (
                   <TableRow key={event.id} className="hover:bg-slate-50/50 transition-colors">
                     <TableCell>
                       <span className="font-mono text-xs font-bold text-primary">#{event.id}</span>
@@ -278,10 +342,22 @@ export default function EventsPage() {
                             <Eye className="h-4 w-4" />
                           </Link>
                         </Button>
-                        <Button variant="ghost" size="icon" className="h-8 w-8 text-blue-500" title="Edit Event">
+                        <Button 
+                          variant="ghost" 
+                          size="icon" 
+                          className="h-8 w-8 text-blue-500" 
+                          title="Edit Event"
+                          onClick={() => setEditingEvent(event)}
+                        >
                           <Edit3 className="h-4 w-4" />
                         </Button>
-                        <Button variant="ghost" size="icon" className="h-8 w-8 text-rose-500" title="Delete Event">
+                        <Button 
+                          variant="ghost" 
+                          size="icon" 
+                          className="h-8 w-8 text-rose-500" 
+                          title="Delete Event"
+                          onClick={() => handleDelete(event.id, event.name)}
+                        >
                           <Trash2 className="h-4 w-4" />
                         </Button>
                       </div>
@@ -292,6 +368,89 @@ export default function EventsPage() {
             </Table>
           </CardContent>
         </Card>
+
+        {/* Quick Edit Dialog */}
+        <Dialog open={!!editingEvent} onOpenChange={(open) => !open && setEditingEvent(null)}>
+          <DialogContent className="sm:max-w-[500px]">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <Edit3 className="h-5 w-5 text-blue-600" /> Quick Edit Event
+              </DialogTitle>
+              <DialogDescription>
+                Update the core record for Event #{editingEvent?.id}.
+              </DialogDescription>
+            </DialogHeader>
+            {editingEvent && (
+              <form onSubmit={handleSaveEdit} className="space-y-4 py-4">
+                <div className="grid gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="editName">Event Name</Label>
+                    <Input 
+                      id="editName" 
+                      value={editingEvent.name} 
+                      onChange={e => setEditingEvent({...editingEvent, name: e.target.value})}
+                      required
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="editCategory">Category</Label>
+                      <Select 
+                        value={editingEvent.category} 
+                        onValueChange={v => setEditingEvent({...editingEvent, category: v})}
+                      >
+                        <SelectTrigger id="editCategory">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="Music">Music</SelectItem>
+                          <SelectItem value="Conference">Conference</SelectItem>
+                          <SelectItem value="Cinema">Cinema</SelectItem>
+                          <SelectItem value="Gala">Gala</SelectItem>
+                          <SelectItem value="Food & Drink">Food & Drink</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="editStatus">Status</Label>
+                      <Select 
+                        value={editingEvent.status} 
+                        onValueChange={v => setEditingEvent({...editingEvent, status: v})}
+                      >
+                        <SelectTrigger id="editStatus">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="Approved">Approved</SelectItem>
+                          <SelectItem value="Pending">Pending</SelectItem>
+                          <SelectItem value="Rejected">Rejected</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="editVenue">Venue</Label>
+                    <Input 
+                      id="editVenue" 
+                      value={editingEvent.venue} 
+                      onChange={e => setEditingEvent({...editingEvent, venue: e.target.value})}
+                      required
+                    />
+                  </div>
+                </div>
+                <DialogFooter className="pt-4 border-t gap-2 sm:gap-0">
+                  <Button variant="outline" type="button" onClick={() => setEditingEvent(null)}>
+                    Cancel
+                  </Button>
+                  <Button type="submit" disabled={isSaving} className="bg-primary px-8">
+                    {isSaving ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Save className="h-4 w-4 mr-2" />}
+                    Save Changes
+                  </Button>
+                </DialogFooter>
+              </form>
+            )}
+          </DialogContent>
+        </Dialog>
       </div>
     </DashboardShell>
   )
