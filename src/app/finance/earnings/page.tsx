@@ -1,6 +1,7 @@
 
 "use client"
 
+import { useState } from "react"
 import { DashboardShell } from "@/components/dashboard-shell"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -28,7 +29,8 @@ import {
   Download,
   Filter,
   CheckCircle2,
-  PieChart
+  PieChart,
+  Loader2
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { 
@@ -37,6 +39,12 @@ import {
   ChartTooltipContent 
 } from "@/components/ui/chart"
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis } from "recharts"
+import { useToast } from "@/hooks/use-toast"
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover"
 
 const chartData = [
   { month: "Jan", revenue: 4500, commission: 450 },
@@ -55,6 +63,23 @@ const eventEarnings = [
 ]
 
 export default function PlatformEarningsPage() {
+  const { toast } = useToast()
+  const [isAdjusting, setIsAdjusting] = useState(false)
+  const [activePeriod, setActivePeriod] = useState("H1 2024")
+
+  const handlePeriodChange = (period: string) => {
+    setIsAdjusting(true)
+    setTimeout(() => {
+      setActivePeriod(period)
+      setIsAdjusting(false)
+      toast({
+        title: "Period Adjusted",
+        description: `Financial reports have been updated for ${period}.`,
+        className: "bg-blue-50 border-blue-200 text-blue-900",
+      })
+    }, 800)
+  }
+
   return (
     <DashboardShell>
       <div className="flex flex-col gap-6 max-w-6xl mx-auto">
@@ -67,9 +92,25 @@ export default function PlatformEarningsPage() {
             <Button variant="outline" className="gap-2">
               <Download className="h-4 w-4" /> Export Financials
             </Button>
-            <Button className="bg-accent hover:bg-accent/90 text-white font-bold">
-              <Filter className="h-4 w-4 mr-2" /> Adjust Period
-            </Button>
+            
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button className="bg-accent hover:bg-accent/90 text-white font-bold h-10 px-6 shadow-lg shadow-accent/20">
+                  {isAdjusting ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Filter className="h-4 w-4 mr-2" />}
+                  Adjust Period
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-56 p-2" align="end">
+                <div className="grid gap-1">
+                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest px-3 py-2">Select Reporting Window</p>
+                  <Button variant="ghost" className="justify-start font-medium h-9 text-xs" onClick={() => handlePeriodChange("Last 7 Days")}>Last 7 Days</Button>
+                  <Button variant="ghost" className="justify-start font-medium h-9 text-xs" onClick={() => handlePeriodChange("Last 30 Days")}>Last 30 Days</Button>
+                  <Button variant="ghost" className="justify-start font-medium h-9 text-xs" onClick={() => handlePeriodChange("Last Quarter")}>Last Quarter</Button>
+                  <Button variant="ghost" className="justify-start font-medium h-9 text-xs" onClick={() => handlePeriodChange("Year to Date")}>Year to Date</Button>
+                  <Button variant="ghost" className="justify-start font-medium h-9 text-xs" onClick={() => handlePeriodChange("H1 2024")}>H1 2024 (Current)</Button>
+                </div>
+              </PopoverContent>
+            </Popover>
           </div>
         </div>
 
@@ -126,7 +167,7 @@ export default function PlatformEarningsPage() {
                   <CardTitle className="text-lg">Revenue Performance</CardTitle>
                   <CardDescription>Monthly visualization of platform growth.</CardDescription>
                 </div>
-                <Badge variant="outline" className="bg-white gap-1"><Calendar className="h-3 w-3"/> H1 2024</Badge>
+                <Badge variant="outline" className="bg-white gap-1"><Calendar className="h-3 w-3"/> {activePeriod}</Badge>
               </div>
             </CardHeader>
             <CardContent className="pt-6">
