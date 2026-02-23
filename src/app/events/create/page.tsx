@@ -120,8 +120,9 @@ export default function CreateEventPage() {
     setTimeout(() => {
       setIsDrafting(false)
       toast({
-        title: "Draft Saved",
-        description: `Event "${formData.name || 'Untitled'}" has been saved to your drafts.`,
+        title: "Draft Saved Successfully",
+        description: `Event "${formData.name || 'Untitled'}" has been added to your draft repository.`,
+        className: "bg-[#1b2c48] text-white",
       })
       router.push("/events/drafts")
     }, 1000)
@@ -146,7 +147,7 @@ export default function CreateEventPage() {
   return (
     <DashboardShell>
       <div className="max-w-4xl mx-auto flex flex-col gap-6">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <Button variant="ghost" size="icon" asChild className="rounded-full">
               <Link href="/events">
@@ -154,23 +155,34 @@ export default function CreateEventPage() {
               </Link>
             </Button>
             <div>
-              <h1 className="text-3xl font-bold font-headline tracking-tight">Create New Event</h1>
-              <p className="text-muted-foreground">Fill in the details below to launch your event on TicketFlow.</p>
+              <h1 className="text-3xl font-bold font-headline tracking-tight text-primary">Create New Event</h1>
+              <p className="text-muted-foreground text-sm">Launch a new event or save it for later review.</p>
             </div>
           </div>
-          <Button 
-            type="button" 
-            variant="outline" 
-            onClick={handleSaveDraft}
-            disabled={isDrafting || loading}
-            className="gap-2"
-          >
-            {isDrafting ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileEdit className="h-4 w-4" />}
-            Save as Draft
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button 
+              type="submit" 
+              form="event-form"
+              disabled={loading || isDrafting}
+              className="bg-primary hover:bg-primary/90 text-white font-bold h-11 px-6 shadow-lg shadow-primary/20"
+            >
+              {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <CheckCircle2 className="h-4 w-4 mr-2" />}
+              Launch Event
+            </Button>
+            <Button 
+              type="button" 
+              variant="secondary" 
+              onClick={handleSaveDraft}
+              disabled={isDrafting || loading}
+              className="h-11 px-6 bg-slate-100 hover:bg-slate-200 border-none font-semibold text-slate-900"
+            >
+              {isDrafting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
+              Save as Draft
+            </Button>
+          </div>
         </div>
 
-        <form onSubmit={handleSubmit}>
+        <form id="event-form" onSubmit={handleSubmit}>
           <div className="grid gap-6">
             <Card className="border-none shadow-sm">
               <CardHeader className="bg-slate-50/50 border-b">
@@ -394,7 +406,7 @@ export default function CreateEventPage() {
                   </div>
                   <Button 
                     type="button" 
-                    className="h-10 bg-accent hover:bg-accent/90 text-white font-bold px-6 shadow-sm"
+                    className="h-10 bg-[#1b2c48] hover:bg-[#1b2c48]/90 text-white font-bold px-6 shadow-sm"
                     onClick={addTicketType}
                   >
                     <Plus className="h-4 w-4 mr-2" /> Add Ticket Type
@@ -457,13 +469,23 @@ export default function CreateEventPage() {
                 <Link href="/events">Cancel</Link>
               </Button>
               <Button 
+                type="button"
+                variant="secondary"
+                onClick={handleSaveDraft}
+                className="h-11 px-8 bg-slate-100 hover:bg-slate-200 border-none font-semibold text-slate-900"
+                disabled={loading || isDrafting}
+              >
+                {isDrafting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <FileEdit className="h-4 w-4 mr-2" />}
+                Save as Draft
+              </Button>
+              <Button 
                 type="submit" 
-                className="bg-primary hover:bg-primary/90 px-8"
+                className="bg-primary hover:bg-primary/90 px-8 h-11 font-bold"
                 disabled={loading || isDrafting}
               >
                 {loading ? (
                   <>
-                    <Loader2 className="h-4 w-4 animate-spin mr-2" /> Creating...
+                    <Loader2 className="h-4 w-4 animate-spin mr-2" /> Launching...
                   </>
                 ) : (
                   <>
