@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState } from "react"
@@ -19,13 +20,28 @@ import {
   ShoppingCart, 
   Bot, 
   MapPin, 
-  Info
+  Info,
+  ShieldAlert,
+  Clock,
+  History,
+  Fingerprint
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter
+} from "@/components/ui/dialog"
+import { useToast } from "@/hooks/use-toast"
 
 export default function FraudLogsPage() {
+  const { toast } = useToast()
   const [searchTerm, setSearchTerm] = useState("")
+  const [selectedCase, setSelectedCase] = useState<any>(null)
 
   const fraudLogs = [
     { 
@@ -35,7 +51,9 @@ export default function FraudLogsPage() {
       details: "12 failed attempts using 4 unique cards within 2 minutes.",
       severity: "Critical",
       timestamp: "12m ago",
-      icon: CreditCard
+      icon: CreditCard,
+      ip: "45.23.11.2",
+      fingerprint: "hash_xyz_789"
     },
     { 
       id: "FL-1025", 
@@ -44,7 +62,9 @@ export default function FraudLogsPage() {
       details: "Purchased 150 tickets for 'Tomorrowland' in a single transaction.",
       severity: "High",
       timestamp: "45m ago",
-      icon: ShoppingCart
+      icon: ShoppingCart,
+      ip: "192.168.1.1",
+      fingerprint: "hash_abc_123"
     },
     { 
       id: "FL-1026", 
@@ -53,7 +73,9 @@ export default function FraudLogsPage() {
       details: "Navigation pattern matches automated scraper scripts. High request rate.",
       severity: "Medium",
       timestamp: "1h ago",
-      icon: Bot
+      icon: Bot,
+      ip: "45.23.11.2",
+      fingerprint: "hash_bot_99"
     },
     { 
       id: "FL-1027", 
@@ -62,7 +84,9 @@ export default function FraudLogsPage() {
       details: "Login detected from Tokyo, JP. Previous session 10m ago from London, UK.",
       severity: "High",
       timestamp: "2h ago",
-      icon: MapPin
+      icon: MapPin,
+      ip: "88.12.44.12",
+      fingerprint: "hash_user_44"
     }
   ]
 
@@ -73,6 +97,15 @@ export default function FraudLogsPage() {
       case "Medium": return <Badge variant="secondary" className="bg-orange-100 text-orange-700 border-orange-200">Medium</Badge>
       default: return <Badge variant="outline">Low</Badge>
     }
+  }
+
+  const handleAction = (action: string) => {
+    toast({
+      title: "Security Action Taken",
+      description: `Action "${action}" has been applied to ${selectedCase.user}.`,
+      className: action.includes('Block') ? "bg-rose-50 border-rose-200 text-rose-900" : "bg-emerald-50 border-emerald-200 text-emerald-900"
+    })
+    setSelectedCase(null)
   }
 
   const filteredLogs = fraudLogs.filter(log => 
@@ -153,7 +186,12 @@ export default function FraudLogsPage() {
                         <span className="text-xs text-slate-500">{log.timestamp}</span>
                       </TableCell>
                       <TableCell className="text-right">
-                        <Button variant="ghost" size="sm" className="text-blue-600 font-bold hover:bg-blue-50">
+                        <Button 
+                          variant="ghost" 
+                          size="sm" 
+                          className="text-blue-600 font-bold hover:bg-blue-50"
+                          onClick={() => setSelectedCase(log)}
+                        >
                           Investigate
                         </Button>
                       </TableCell>
@@ -178,6 +216,63 @@ export default function FraudLogsPage() {
             </p>
           </div>
         </Card>
+
+        {/* Investigate Dialog */}
+        <Dialog open={!!selectedCase} onOpenChange={(o) => !o && setSelectedCase(null)}>
+          <DialogContent className="sm:max-w-[500px]">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2 text-rose-600">
+                <ShieldAlert className="h-5 w-5" /> Threat Investigation
+              </DialogTitle>
+              <DialogDescription>
+                Forensic breakdown for ID: {selectedCase?.id}
+              </DialogDescription>
+            </DialogHeader>
+            {selectedCase && (
+              <div className="space-y-6 pt-4">
+                <div className="p-4 bg-slate-50 rounded-xl border space-y-4">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold text-slate-400 uppercase">Detection Type</span>
+                    <span className="text-sm font-bold">{selectedCase.type}</span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold text-slate-400 uppercase">Target Identity</span>
+                    <span className="text-sm font-mono text-primary font-bold">{selectedCase.user}</span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold text-slate-400 uppercase">Origin IP</span>
+                    <code className="text-xs text-slate-600">{selectedCase.ip}</code>
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <Label className="text-xs font-bold uppercase text-slate-400 flex items-center gap-2">
+                    <Fingerprint className="h-3 w-3" /> Hardware Fingerprint
+                  </Label>
+                  <code className="block p-3 bg-slate-900 text-blue-400 text-[10px] rounded-lg">
+                    {selectedCase.fingerprint}
+                  </code>
+                </div>
+
+                <div className="space-y-2">
+                  <Label className="text-xs font-bold uppercase text-slate-400">Incident Narrative</Label>
+                  <p className="text-sm leading-relaxed text-slate-700 bg-white p-4 rounded-xl border italic">
+                    "{selectedCase.details}"
+                  </p>
+                </div>
+
+                <DialogFooter className="gap-2 sm:gap-0">
+                  <Button variant="outline" className="flex-1" onClick={() => handleAction('Flag for Watchlist')}>
+                    Flag for Watchlist
+                  </Button>
+                  <Button variant="destructive" className="flex-1" onClick={() => handleAction('Permanent Block')}>
+                    Block Account
+                  </Button>
+                </DialogFooter>
+              </div>
+            )}
+          </DialogContent>
+        </Dialog>
       </div>
     </DashboardShell>
   )

@@ -43,6 +43,7 @@ import {
   TableHeader,
   TableRow
 } from "@/components/ui/table"
+import { useToast } from "@/hooks/use-toast"
 
 const dailyData = [
   { name: "Mon", sales: 420 },
@@ -79,6 +80,7 @@ const eventSales = [
 ]
 
 export default function SalesReportsPage() {
+  const { toast } = useToast()
   const [loading, setLoading] = useState(false)
   const [insight, setInsight] = useState<AnalyticsInsightOutput | null>(null)
   const [timeRange, setTimeRange] = useState<"daily" | "weekly" | "monthly">("monthly")
@@ -101,6 +103,19 @@ export default function SalesReportsPage() {
     }
   }
 
+  const handleExport = () => {
+    const headers = ["ID", "Event", "Tickets Sold", "Revenue", "Growth"]
+    const rows = eventSales.map(e => [e.id, e.name, e.tickets, e.revenue, e.growth])
+    const csv = [headers.join(","), ...rows.map(r => r.join(","))].join("\n")
+    const blob = new Blob([csv], { type: 'text/csv' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `sales_report_${new Date().toISOString().split('T')[0]}.csv`
+    a.click()
+    toast({ title: "Report Exported", description: "Your sales data CSV is ready." })
+  }
+
   const getChartData = () => {
     switch (timeRange) {
       case "daily": return dailyData;
@@ -119,7 +134,7 @@ export default function SalesReportsPage() {
             <p className="text-muted-foreground">Comprehensive analysis of ticket volume and sales performance.</p>
           </div>
           <div className="flex items-center gap-2">
-            <Button variant="outline" className="gap-2">
+            <Button variant="outline" className="gap-2" onClick={handleExport}>
               <Download className="h-4 w-4" /> Export Report
             </Button>
             <Button 

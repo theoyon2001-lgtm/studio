@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState } from "react"
@@ -21,8 +22,19 @@ import {
   FileText,
   Clock,
   ExternalLink,
-  Info
+  Info,
+  Globe,
+  Database
 } from "lucide-react"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogFooter
+} from "@/components/ui/dialog"
 
 const auditLogs = [
   {
@@ -84,6 +96,7 @@ const auditLogs = [
 
 export default function AdministrativeAuditLogs() {
   const [searchTerm, setSearchTerm] = useState("")
+  const [selectedLog, setSelectedLog] = useState<typeof auditLogs[0] | null>(null)
 
   const filteredLogs = auditLogs.filter(log => 
     log.admin.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -102,6 +115,18 @@ export default function AdministrativeAuditLogs() {
     }
   }
 
+  const handleExport = () => {
+    const headers = ["ID", "Admin", "Action", "Entity", "IP", "Timestamp"]
+    const rows = filteredLogs.map(l => [l.id, l.admin, l.action, l.entity, l.ip, l.timestamp])
+    const csv = [headers.join(","), ...rows.map(r => r.join(","))].join("\n")
+    const blob = new Blob([csv], { type: 'text/csv' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `audit_logs_${new Date().toISOString().split('T')[0]}.csv`
+    a.click()
+  }
+
   return (
     <DashboardShell>
       <div className="flex flex-col gap-6 max-w-6xl mx-auto">
@@ -113,7 +138,7 @@ export default function AdministrativeAuditLogs() {
             </p>
           </div>
           <div className="flex gap-2">
-            <Button variant="outline" className="gap-2">
+            <Button variant="outline" className="gap-2" onClick={handleExport}>
               <Download className="h-4 w-4" /> Export Full Audit
             </Button>
           </div>
@@ -226,7 +251,12 @@ export default function AdministrativeAuditLogs() {
                     <TableCell className="text-right">
                       <div className="flex flex-col items-end gap-1">
                         <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{log.id}</span>
-                        <Button variant="ghost" size="sm" className="h-7 gap-1 text-primary hover:bg-primary/5">
+                        <Button 
+                          variant="ghost" 
+                          size="sm" 
+                          className="h-7 gap-1 text-primary hover:bg-primary/5"
+                          onClick={() => setSelectedLog(log)}
+                        >
                           <ExternalLink className="h-3 w-3" /> Details
                         </Button>
                       </div>
@@ -245,6 +275,56 @@ export default function AdministrativeAuditLogs() {
             </p>
           </div>
         </Card>
+
+        {/* Audit Details Dialog */}
+        <Dialog open={!!selectedLog} onOpenChange={(o) => !o && setSelectedLog(null)}>
+          <DialogContent className="sm:max-w-[500px]">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <ShieldCheck className="h-5 w-5 text-primary" /> Security Entry Audit
+              </DialogTitle>
+              <DialogDescription>
+                System forensics for Transaction ID: {selectedLog?.id}
+              </DialogDescription>
+            </DialogHeader>
+            {selectedLog && (
+              <div className="space-y-6 pt-4">
+                <div className="p-4 bg-slate-900 rounded-xl text-white space-y-4">
+                  <div className="flex items-center justify-between border-b border-white/10 pb-2">
+                    <span className="text-[10px] text-slate-400 uppercase font-bold tracking-widest">Administrator</span>
+                    <span className="text-sm font-bold text-accent">{selectedLog.admin}</span>
+                  </div>
+                  <div className="flex items-center justify-between border-b border-white/10 pb-2">
+                    <span className="text-[10px] text-slate-400 uppercase font-bold tracking-widest">Origin IP</span>
+                    <code className="text-xs text-blue-400">{selectedLog.ip}</code>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] text-slate-400 uppercase font-bold tracking-widest">Event Entity</span>
+                    <span className="text-sm">{selectedLog.entity}</span>
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <Label className="text-xs font-bold uppercase text-slate-400">Technical Trace Detail</Label>
+                  <div className="bg-slate-50 p-4 rounded-xl border font-mono text-xs text-slate-700 leading-relaxed overflow-auto">
+                    {`Operation: ${selectedLog.action}\nTarget ID: ${selectedLog.entityId}\nDetail: ${selectedLog.details}\nTraceability: Verified Immutable`}
+                  </div>
+                </div>
+
+                <div className="p-4 bg-blue-50 border border-blue-100 rounded-xl flex items-start gap-3">
+                  <Globe className="h-5 w-5 text-blue-600 shrink-0 mt-0.5" />
+                  <p className="text-[10px] text-blue-700 leading-tight">
+                    This log entry has been signed with the platform's hardware security module (HSM) and cryptographically linked to the preceding entry.
+                  </p>
+                </div>
+
+                <DialogFooter>
+                  <Button className="w-full" onClick={() => setSelectedLog(null)}>Close Audit View</Button>
+                </DialogFooter>
+              </div>
+            )}
+          </DialogContent>
+        </Dialog>
       </div>
     </DashboardShell>
   )

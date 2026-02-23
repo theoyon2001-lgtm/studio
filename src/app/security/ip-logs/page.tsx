@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState } from "react"
@@ -22,6 +23,7 @@ import {
   History,
   Info
 } from "lucide-react"
+import { useToast } from "@/hooks/use-toast"
 
 const ipLogData = [
   { 
@@ -82,7 +84,21 @@ const ipLogData = [
 ]
 
 export default function IPLogsPage() {
+  const { toast } = useToast()
   const [searchTerm, setSearchTerm] = useState("")
+
+  const handleExport = () => {
+    const headers = ["IP", "User", "Device", "Location", "Timestamp", "Status"]
+    const rows = filteredLogs.map(l => [l.ip, l.user, l.device, l.location, l.timestamp, l.status])
+    const csv = [headers.join(","), ...rows.map(r => r.join(","))].join("\n")
+    const blob = new Blob([csv], { type: 'text/csv' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `network_audit_${new Date().toISOString().split('T')[0]}.csv`
+    a.click()
+    toast({ title: "Network Audit Exported", description: "CSV record of all network access points generated." })
+  }
 
   const filteredLogs = ipLogData.filter(log => 
     log.ip.includes(searchTerm) || 
@@ -106,7 +122,7 @@ export default function IPLogsPage() {
             </div>
           </div>
           <div className="flex gap-2">
-            <Button variant="outline" className="gap-2">
+            <Button variant="outline" className="gap-2" onClick={handleExport}>
               <Download className="h-4 w-4" /> Export Network Logs
             </Button>
           </div>

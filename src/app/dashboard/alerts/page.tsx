@@ -1,5 +1,7 @@
+
 "use client"
 
+import { useState } from "react"
 import { DashboardShell } from "@/components/dashboard-shell"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -9,12 +11,15 @@ import {
   Activity,
   Bell,
   Clock,
-  Info
+  Info,
+  CheckCircle2
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { useToast } from "@/hooks/use-toast"
 
 export default function SystemAlertsPage() {
-  const criticalIssues = [
+  const { toast } = useToast()
+  const [issues, setIssues] = useState([
     {
       id: "ERR-992",
       title: "Payment Gateway Latency",
@@ -29,7 +34,16 @@ export default function SystemAlertsPage() {
       severity: "high",
       time: "15m ago"
     }
-  ]
+  ])
+
+  const handleAcknowledge = (id: string) => {
+    setIssues(prev => prev.filter(i => i.id !== id))
+    toast({
+      title: "Alert Acknowledged",
+      description: "The issue has been logged and removed from active monitoring.",
+      className: "bg-emerald-50 border-emerald-200 text-emerald-900",
+    })
+  }
 
   return (
     <DashboardShell>
@@ -45,39 +59,51 @@ export default function SystemAlertsPage() {
             <p className="text-muted-foreground text-sm">Critical platform events requiring immediate administrator attention.</p>
           </div>
           <div className="flex items-center gap-2">
-            <Badge variant="outline" className="px-3 py-1.5 bg-rose-50 text-rose-700 border-rose-100">
-              <Activity className="h-4 w-4 mr-2" /> System Status: High Alert
+            <Badge variant="outline" className={`px-3 py-1.5 border-rose-100 ${issues.length > 0 ? "bg-rose-50 text-rose-700" : "bg-emerald-50 text-emerald-700 border-emerald-100"}`}>
+              {issues.length > 0 ? (
+                <><Activity className="h-4 w-4 mr-2" /> System Status: High Alert</>
+              ) : (
+                <><CheckCircle2 className="h-4 w-4 mr-2" /> System Status: Optimal</>
+              )}
             </Badge>
           </div>
         </div>
 
         <div className="space-y-4">
-          {criticalIssues.map((issue) => (
-            <Card key={issue.id} className="border-none shadow-md overflow-hidden border-l-4 border-l-rose-600 bg-rose-50/30 rounded-xl">
-              <CardContent className="p-6">
-                <div className="flex items-start gap-4">
-                  <div className="p-3 bg-rose-100 rounded-xl text-rose-600">
-                    {issue.severity === 'critical' ? <ServerCrash className="h-6 w-6" /> : <ShieldAlert className="h-6 w-6" />}
-                  </div>
-                  <div className="flex-1 space-y-1">
-                    <div className="flex items-center justify-between">
-                      <h3 className="font-bold text-lg text-rose-900">{issue.title}</h3>
-                      <span className="text-xs font-bold text-rose-600 uppercase tracking-widest flex items-center gap-1">
-                        <Clock className="h-3 w-3" /> {issue.time}
-                      </span>
+          {issues.length > 0 ? (
+            issues.map((issue) => (
+              <Card key={issue.id} className="border-none shadow-md overflow-hidden border-l-4 border-l-rose-600 bg-rose-50/30 rounded-xl animate-in slide-in-from-left duration-300">
+                <CardContent className="p-6">
+                  <div className="flex items-start gap-4">
+                    <div className="p-3 bg-rose-100 rounded-xl text-rose-600">
+                      {issue.severity === 'critical' ? <ServerCrash className="h-6 w-6" /> : <ShieldAlert className="h-6 w-6" />}
                     </div>
-                    <p className="text-sm text-rose-800 leading-relaxed italic">
-                      {issue.description}
-                    </p>
-                    <div className="pt-4 flex gap-2">
-                      <Button size="sm" variant="destructive" className="font-bold rounded-lg">Immediate Action</Button>
-                      <Button size="sm" variant="outline" className="bg-white/50 font-bold border-rose-200 rounded-lg">Acknowledge</Button>
+                    <div className="flex-1 space-y-1">
+                      <div className="flex items-center justify-between">
+                        <h3 className="font-bold text-lg text-rose-900">{issue.title}</h3>
+                        <span className="text-xs font-bold text-rose-600 uppercase tracking-widest flex items-center gap-1">
+                          <Clock className="h-3 w-3" /> {issue.time}
+                        </span>
+                      </div>
+                      <p className="text-sm text-rose-800 leading-relaxed italic">
+                        {issue.description}
+                      </p>
+                      <div className="pt-4 flex gap-2">
+                        <Button size="sm" variant="destructive" className="font-bold rounded-lg" onClick={() => handleAcknowledge(issue.id)}>Immediate Action</Button>
+                        <Button size="sm" variant="outline" className="bg-white/50 font-bold border-rose-200 rounded-lg" onClick={() => handleAcknowledge(issue.id)}>Acknowledge</Button>
+                      </div>
                     </div>
                   </div>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
+                </CardContent>
+              </Card>
+            ))
+          ) : (
+            <div className="flex flex-col items-center justify-center py-20 bg-slate-50 rounded-3xl border-2 border-dashed border-slate-200 opacity-60">
+              <CheckCircle2 className="h-16 w-16 text-emerald-500 mb-4" />
+              <h3 className="text-xl font-bold text-slate-900">No Active Incidents</h3>
+              <p className="text-sm text-slate-500">All platform systems are running within normal parameters.</p>
+            </div>
+          )}
         </div>
 
         <div className="grid gap-6 md:grid-cols-2">

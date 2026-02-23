@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState } from "react"
@@ -45,6 +46,7 @@ import {
   TableHeader,
   TableRow
 } from "@/components/ui/table"
+import { useToast } from "@/hooks/use-toast"
 
 const revenueTrends = [
   { month: "Jan", gross: 124000, net: 12400, costs: 4500 },
@@ -71,7 +73,21 @@ const categoryPerformance = [
 ]
 
 export default function RevenueReportsPage() {
+  const { toast } = useToast()
   const [timeRange, setTimeRange] = useState("6m")
+
+  const handleExport = () => {
+    const headers = ["Month", "Gross Revenue", "Net Revenue", "Costs"]
+    const rows = revenueTrends.map(t => [t.month, t.gross, t.net, t.costs])
+    const csv = [headers.join(","), ...rows.map(r => r.join(","))].join("\n")
+    const blob = new Blob([csv], { type: 'text/csv' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `revenue_analytics_${new Date().toISOString().split('T')[0]}.csv`
+    a.click()
+    toast({ title: "Financial Export Complete", description: "CSV has been generated for the selected period." })
+  }
 
   return (
     <DashboardShell>
@@ -82,7 +98,7 @@ export default function RevenueReportsPage() {
             <p className="text-muted-foreground">Detailed breakdown of platform volume, earnings, and commission sources.</p>
           </div>
           <div className="flex items-center gap-2">
-            <Button variant="outline" className="gap-2">
+            <Button variant="outline" className="gap-2" onClick={handleExport}>
               <Download className="h-4 w-4" /> Financial Export
             </Button>
             <Button className="bg-accent hover:bg-accent/90 text-white font-bold h-10 px-6 shadow-lg shadow-accent/20">

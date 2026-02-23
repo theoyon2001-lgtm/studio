@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState } from "react"
@@ -29,6 +30,7 @@ import {
 } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { useToast } from "@/hooks/use-toast"
 
 const organizerData = [
   {
@@ -89,7 +91,21 @@ const organizerData = [
 ]
 
 export default function OrganizerPerformancePage() {
+  const { toast } = useToast()
   const [searchTerm, setSearchTerm] = useState("")
+
+  const handleExport = () => {
+    const headers = ["ID", "Name", "Events", "Sales", "Revenue", "Rating"]
+    const rows = filteredOrganizers.map(o => [o.id, o.name, o.events, o.sales, o.revenue, o.rating])
+    const csv = [headers.join(","), ...rows.map(r => r.join(","))].join("\n")
+    const blob = new Blob([csv], { type: 'text/csv' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `organizer_performance_${new Date().toISOString().split('T')[0]}.csv`
+    a.click()
+    toast({ title: "Performance Data Exported", description: "CSV list of all organizer rankings generated." })
+  }
 
   const filteredOrganizers = organizerData.filter(org => 
     org.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -105,7 +121,7 @@ export default function OrganizerPerformancePage() {
             <p className="text-muted-foreground">Monitor event organizer activity, sales volume, and service quality ratings.</p>
           </div>
           <div className="flex items-center gap-2">
-            <Button variant="outline" className="gap-2">
+            <Button variant="outline" className="gap-2" onClick={handleExport}>
               <Download className="h-4 w-4" /> Performance Export
             </Button>
           </div>

@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState } from "react"
@@ -42,6 +43,7 @@ import {
   TableHeader,
   TableRow
 } from "@/components/ui/table"
+import { useToast } from "@/hooks/use-toast"
 
 const funnelData = [
   { month: "Jan", visitors: 120000, purchases: 4200 },
@@ -61,6 +63,21 @@ const categoryConversion = [
 ]
 
 export default function ConversionAnalyticsPage() {
+  const { toast } = useToast()
+
+  const handleExport = () => {
+    const headers = ["Month", "Visitors", "Purchases", "Conversion %"]
+    const rows = funnelData.map(f => [f.month, f.visitors, f.purchases, ((f.purchases/f.visitors)*100).toFixed(2)])
+    const csv = [headers.join(","), ...rows.map(r => r.join(","))].join("\n")
+    const blob = new Blob([csv], { type: 'text/csv' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `funnel_analytics_${new Date().toISOString().split('T')[0]}.csv`
+    a.click()
+    toast({ title: "Funnel Data Exported", description: "CSV summary of the conversion funnel has been saved." })
+  }
+
   return (
     <DashboardShell>
       <div className="flex flex-col gap-6 max-w-6xl mx-auto">
@@ -75,7 +92,7 @@ export default function ConversionAnalyticsPage() {
             <p className="text-muted-foreground text-sm">Measure performance efficiency by analyzing the relationship between website visitors and actual ticket purchases.</p>
           </div>
           <div className="flex gap-2">
-            <Button variant="outline" className="gap-2">
+            <Button variant="outline" className="gap-2" onClick={handleExport}>
               <Download className="h-4 w-4" /> Funnel Export
             </Button>
           </div>

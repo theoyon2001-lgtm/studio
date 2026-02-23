@@ -27,8 +27,20 @@ import {
   Clock,
   Undo2,
   Gavel,
-  ShieldAlert
+  ShieldAlert,
+  Calendar,
+  User,
+  Ticket
 } from "lucide-react"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogFooter
+} from "@/components/ui/dialog"
 
 interface RefundRequest {
   id: string
@@ -44,6 +56,7 @@ interface RefundRequest {
 export default function RefundOverridePage() {
   const { toast } = useToast()
   const [searchTerm, setSearchTerm] = useState("")
+  const [selectedRefund, setSelectedRefund] = useState<RefundRequest | null>(null)
   const [requests, setRequests] = useState<RefundRequest[]>([
     {
       id: "REF-501",
@@ -79,6 +92,7 @@ export default function RefundOverridePage() {
 
   const handleAction = (id: string, newStatus: RefundRequest["status"], message: string) => {
     setRequests(prev => prev.map(req => req.id === id ? { ...req, status: newStatus } : req))
+    setSelectedRefund(null)
     toast({
       title: `Refund ${newStatus}`,
       description: message,
@@ -223,28 +237,24 @@ export default function RefundOverridePage() {
                       </TableCell>
                       <TableCell className="text-right">
                         <div className="flex justify-end gap-2">
-                          {req.status === "Pending" ? (
+                          <Button 
+                            variant="ghost" 
+                            size="sm" 
+                            className="h-8 gap-1 text-slate-400 hover:text-primary"
+                            onClick={() => setSelectedRefund(req)}
+                          >
+                            <FileText className="h-4 w-4" /> View Details
+                          </Button>
+                          {req.status === "Pending" && (
                             <>
                               <Button 
                                 size="sm" 
                                 className="h-8 bg-emerald-600 hover:bg-emerald-700 text-white gap-1"
                                 onClick={() => handleAction(req.id, "Overridden", "System rules bypassed. Refund has been manually authorized.")}
                               >
-                                <RotateCcw className="h-3 w-3" /> Override & Approve
-                              </Button>
-                              <Button 
-                                size="sm" 
-                                variant="outline" 
-                                className="h-8 text-rose-600 hover:bg-rose-50 hover:text-rose-700 border-rose-200"
-                                onClick={() => handleAction(req.id, "Rejected", "Refund request has been denied.")}
-                              >
-                                Reject
+                                <RotateCcw className="h-3 w-3" /> Override
                               </Button>
                             </>
-                          ) : (
-                            <Button variant="ghost" size="sm" className="h-8 gap-1 text-slate-400">
-                              <FileText className="h-4 w-4" /> View Details
-                            </Button>
                           )}
                         </div>
                       </TableCell>
@@ -261,6 +271,79 @@ export default function RefundOverridePage() {
             </Table>
           </CardContent>
         </Card>
+
+        {/* Details Dialog */}
+        <Dialog open={!!selectedRefund} onOpenChange={(o) => !o && setSelectedRefund(null)}>
+          <DialogContent className="sm:max-w-[500px]">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <FileText className="h-5 w-5 text-primary" /> Refund Case Review
+              </DialogTitle>
+              <DialogDescription>
+                Detailed audit information for Refund #{selectedRefund?.id}.
+              </DialogDescription>
+            </DialogHeader>
+            {selectedRefund && (
+              <div className="space-y-6 pt-4">
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-1">
+                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Customer</p>
+                    <div className="flex items-center gap-2">
+                      <User className="h-3.5 w-3.5 text-primary" />
+                      <p className="text-sm font-bold text-slate-900">{selectedRefund.customer}</p>
+                    </div>
+                  </div>
+                  <div className="space-y-1">
+                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Event</p>
+                    <div className="flex items-center gap-2">
+                      <Ticket className="h-3.5 w-3.5 text-primary" />
+                      <p className="text-sm font-bold text-slate-900">{selectedRefund.event}</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="p-4 bg-slate-50 rounded-xl border space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs text-slate-500">Refund Amount:</span>
+                    <span className="text-lg font-black text-slate-900">{selectedRefund.amount}</span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs text-slate-500">Requested On:</span>
+                    <span className="text-xs font-medium">{selectedRefund.requestedAt}</span>
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <Label className="text-xs font-bold uppercase text-slate-400">Statement of Reason</Label>
+                  <p className="text-sm italic text-slate-700 bg-white p-4 rounded-xl border leading-relaxed">
+                    "{selectedRefund.reason}"
+                  </p>
+                </div>
+
+                <div className="p-4 bg-orange-50 border border-orange-100 rounded-xl flex items-start gap-3">
+                  <ShieldAlert className="h-5 w-5 text-orange-600 shrink-0 mt-0.5" />
+                  <div className="space-y-1">
+                    <p className="text-xs font-bold text-orange-900">Policy Conflict Detected</p>
+                    <p className="text-[10px] text-orange-700 leading-tight">
+                      This request was automatically blocked by the platform because it fell outside the allowed 48-hour cancellation window.
+                    </p>
+                  </div>
+                </div>
+
+                {selectedRefund.status === "Pending" && (
+                  <DialogFooter className="gap-2 sm:gap-0">
+                    <Button variant="outline" className="flex-1" onClick={() => handleAction(selectedRefund.id, "Rejected", "Refund request denied.")}>
+                      Deny Request
+                    </Button>
+                    <Button className="flex-1 bg-emerald-600 hover:bg-emerald-700" onClick={() => handleAction(selectedRefund.id, "Overridden", "Manual override complete.")}>
+                      Override & Approve
+                    </Button>
+                  </DialogFooter>
+                )}
+              </div>
+            )}
+          </DialogContent>
+        </Dialog>
 
         <div className="bg-blue-50 rounded-2xl p-6 border border-blue-100 flex items-start gap-4">
           <div className="p-3 bg-white rounded-xl shadow-sm text-blue-600 shrink-0">
