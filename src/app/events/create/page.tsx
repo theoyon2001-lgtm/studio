@@ -4,7 +4,7 @@
 import { useState, useEffect, useRef } from "react"
 import { useRouter } from "next/navigation"
 import { DashboardShell } from "@/components/dashboard-shell"
-import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
@@ -21,18 +21,16 @@ import {
   Calendar as CalendarIcon, 
   Camera, 
   CheckCircle2, 
-  DollarSign, 
-  Info, 
   Loader2, 
   MapPin, 
   Save, 
-  Users,
   Fingerprint,
   Upload,
   X,
   Plus,
   Trash2,
-  Ticket
+  Ticket,
+  Info
 } from "lucide-react"
 import Link from "next/link"
 import { useToast } from "@/hooks/use-toast"
@@ -63,7 +61,7 @@ export default function CreateEventPage() {
   })
 
   const [ticketTypes, setTicketTypes] = useState<TicketType[]>([
-    { id: "1", name: "General Admission", price: "25", quantity: "" }
+    { id: "1", name: "General Admission", price: "25", quantity: "100" }
   ])
 
   // Auto-generate Event ID on component mount
@@ -309,102 +307,126 @@ export default function CreateEventPage() {
               </CardContent>
             </Card>
 
-            <div className="grid gap-6 md:grid-cols-2">
-              <Card className="border-none shadow-sm">
-                <CardHeader className="bg-slate-50/50 border-b">
-                  <div className="flex items-center gap-2">
-                    <CalendarIcon className="h-5 w-5 text-primary" />
-                    <CardTitle className="text-lg">Scheduling</CardTitle>
+            {/* Re-designed Scheduling Card */}
+            <Card className="border-none shadow-sm">
+              <CardHeader className="pt-6 px-6">
+                <div className="flex items-center gap-2 mb-1">
+                  <CalendarIcon className="h-5 w-5 text-slate-600" />
+                  <CardTitle className="text-xl font-bold text-slate-900">Scheduling</CardTitle>
+                </div>
+                <CardDescription className="text-slate-500">
+                  Set the dates and times for your event and registration period.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="grid gap-8 pt-4 px-6">
+                <div className="grid gap-6 md:grid-cols-2">
+                  <div className="space-y-3">
+                    <Label htmlFor="eventDate" className="font-bold text-sm text-slate-900">Event Start Date & Time</Label>
+                    <div className="relative">
+                      <Input 
+                        id="eventDate" 
+                        type="text" 
+                        placeholder="Pick a date"
+                        onFocus={(e) => (e.target.type = "datetime-local")}
+                        onBlur={(e) => (e.target.type = "text")}
+                        required 
+                        value={formData.eventDate}
+                        onChange={(e) => setFormData({...formData, eventDate: e.target.value})}
+                        className="h-12 bg-slate-50 border-slate-200 pr-10"
+                      />
+                      <CalendarIcon className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none" />
+                    </div>
                   </div>
-                </CardHeader>
-                <CardContent className="grid gap-4 pt-6">
-                  <div className="space-y-2">
-                    <Label htmlFor="eventDate">Event Start Date & Time</Label>
-                    <Input 
-                      id="eventDate" 
-                      type="datetime-local" 
-                      required 
-                      value={formData.eventDate}
-                      onChange={(e) => setFormData({...formData, eventDate: e.target.value})}
-                    />
+                  <div className="space-y-3">
+                    <Label htmlFor="registrationDeadline" className="font-bold text-sm text-slate-900">Registration Last Date</Label>
+                    <div className="relative">
+                      <Input 
+                        id="registrationDeadline" 
+                        type="text" 
+                        placeholder="Pick a date"
+                        onFocus={(e) => (e.target.type = "date")}
+                        onBlur={(e) => (e.target.type = "text")}
+                        required 
+                        value={formData.registrationDeadline}
+                        onChange={(e) => setFormData({...formData, registrationDeadline: e.target.value})}
+                        className="h-12 bg-slate-50 border-slate-200 pr-10"
+                      />
+                      <CalendarIcon className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none" />
+                    </div>
+                    <p className="text-xs text-slate-500">When will ticket sales close for this event?</p>
                   </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="registrationDeadline">Registration Last Date</Label>
-                    <Input 
-                      id="registrationDeadline" 
-                      type="date" 
-                      required 
-                      value={formData.registrationDeadline}
-                      onChange={(e) => setFormData({...formData, registrationDeadline: e.target.value})}
-                    />
-                  </div>
-                </CardContent>
-              </Card>
+                </div>
+              </CardContent>
+            </Card>
 
-              <Card className="border-none shadow-sm h-fit">
-                <CardHeader className="bg-slate-50/50 border-b">
+            {/* Re-designed Ticketing Card */}
+            <Card className="border-none shadow-sm overflow-hidden">
+              <CardHeader className="pt-6 px-6">
+                <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Ticket className="h-5 w-5 text-primary" />
-                    <CardTitle className="text-lg">Ticketing</CardTitle>
+                    <Ticket className="h-5 w-5 text-slate-600" />
+                    <CardTitle className="text-xl font-bold text-slate-900">Ticketing</CardTitle>
                   </div>
-                  <CardDescription>Add different ticket types for your event.</CardDescription>
-                </CardHeader>
-                <CardContent className="pt-6 space-y-4">
-                  {ticketTypes.map((ticket, index) => (
-                    <div key={ticket.id} className="p-4 rounded-xl border bg-slate-50/30 flex flex-col md:flex-row items-end gap-4 relative group">
-                      <div className="flex-1 w-full space-y-2">
-                        <Label className="text-xs font-bold uppercase tracking-wider text-slate-500">Type Name</Label>
+                  <Button 
+                    type="button" 
+                    variant="outline" 
+                    className="h-10 bg-slate-100 hover:bg-slate-200 border-none font-semibold text-slate-900"
+                    onClick={addTicketType}
+                  >
+                    Add Ticket Type
+                  </Button>
+                </div>
+                <CardDescription className="text-slate-500 mt-1">
+                  Add different ticket types for your event.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="pt-4 px-6 pb-8">
+                <div className="rounded-xl border border-slate-100 p-6 space-y-6">
+                  {ticketTypes.map((ticket) => (
+                    <div key={ticket.id} className="flex flex-col md:flex-row items-end gap-4 animate-in fade-in duration-300">
+                      <div className="flex-1 w-full space-y-3">
+                        <Label className="font-bold text-sm text-slate-900">Ticket Name</Label>
                         <Input 
-                          placeholder="e.g. VIP" 
+                          placeholder="General Admission" 
                           value={ticket.name}
                           onChange={(e) => updateTicketType(ticket.id, "name", e.target.value)}
-                          className="bg-white"
+                          className="h-12 bg-slate-100 border-none placeholder:text-slate-400"
                         />
                       </div>
-                      <div className="w-full md:w-24 space-y-2">
-                        <Label className="text-xs font-bold uppercase tracking-wider text-slate-500">Price ($)</Label>
+                      <div className="w-full md:w-32 space-y-3">
+                        <Label className="font-bold text-sm text-slate-900">Price ($)</Label>
                         <Input 
                           type="number" 
                           placeholder="0" 
                           value={ticket.price}
                           onChange={(e) => updateTicketType(ticket.id, "price", e.target.value)}
-                          className="bg-white"
+                          className="h-12 bg-slate-100 border-none"
                         />
                       </div>
-                      <div className="w-full md:w-24 space-y-2">
-                        <Label className="text-xs font-bold uppercase tracking-wider text-slate-500">Quantity</Label>
+                      <div className="w-full md:w-48 space-y-3">
+                        <Label className="font-bold text-sm text-slate-900">Quantity</Label>
                         <Input 
                           type="number" 
-                          placeholder="∞" 
+                          placeholder="0" 
                           value={ticket.quantity}
                           onChange={(e) => updateTicketType(ticket.id, "quantity", e.target.value)}
-                          className="bg-white"
+                          className="h-12 bg-slate-100 border-none"
                         />
                       </div>
                       <Button 
                         type="button" 
                         variant="destructive" 
                         size="icon" 
-                        className="shrink-0 h-10 w-10 md:w-auto md:px-4 md:gap-2"
+                        className="h-12 w-12 shrink-0 bg-rose-200 hover:bg-rose-300 text-rose-600 rounded-lg shadow-none"
                         onClick={() => removeTicketType(ticket.id)}
                       >
-                        <Trash2 className="h-4 w-4" />
-                        <span className="md:inline hidden">Remove</span>
+                        <Trash2 className="h-5 w-5" />
                       </Button>
                     </div>
                   ))}
-                  
-                  <Button 
-                    type="button" 
-                    variant="outline" 
-                    className="w-full border-dashed border-2 h-12 gap-2 font-bold"
-                    onClick={addTicketType}
-                  >
-                    <Plus className="h-4 w-4" /> Add Ticket Type
-                  </Button>
-                </CardContent>
-              </Card>
-            </div>
+                </div>
+              </CardContent>
+            </Card>
 
             <div className="flex items-center justify-end gap-4 mt-4 mb-10">
               <Button variant="outline" asChild>
