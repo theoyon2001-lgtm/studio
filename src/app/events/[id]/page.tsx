@@ -19,24 +19,49 @@ import {
   ExternalLink,
   ShieldCheck,
   Edit,
-  Trash
+  Trash,
+  Save,
+  Loader2
 } from "lucide-react"
 import Link from "next/link"
 import Image from "next/image"
+import { useState } from "react"
+import { useToast } from "@/hooks/use-toast"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Textarea } from "@/components/ui/textarea"
+import { 
+  Select, 
+  SelectContent, 
+  SelectItem, 
+  SelectTrigger, 
+  SelectValue 
+} from "@/components/ui/select"
 
 export default function EventDetailsPage() {
   const { id } = useParams()
   const router = useRouter()
+  const { toast } = useToast()
+  const [isSaving, setIsSaving] = useState(false)
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false)
 
-  // Mock data for the specific event
-  const event = {
-    id: id,
+  // State-driven event data for real-time updates
+  const [event, setEvent] = useState({
+    id: id as string,
     name: "Tomorrowland 2024",
     organizer: "LiveNation Global",
-    category: "Music Festival",
+    category: "music",
     status: "Approved",
-    startDate: "July 15, 2024, 12:00 PM",
-    endDate: "July 17, 2024, 11:59 PM",
+    startDate: "2024-07-15T12:00",
+    endDate: "2024-07-17T23:59",
     venue: "Boom, Belgium",
     address: "PRC de Schorre, Schommelei, 2850 Boom",
     description: "The world's biggest electronic dance music festival. Featuring multiple stages and top-tier DJs from across the globe.",
@@ -47,6 +72,26 @@ export default function EventDetailsPage() {
     approvalStatus: "Approved",
     approvedBy: "System Auto-Admin",
     approvedAt: "Jan 12, 2024",
+  })
+
+  // Form state for editing
+  const [editForm, setEditForm] = useState({ ...event })
+
+  const handleSaveEdit = (e: React.FormEvent) => {
+    e.preventDefault()
+    setIsSaving(true)
+    
+    // Simulate API update
+    setTimeout(() => {
+      setEvent({ ...editForm })
+      setIsSaving(false)
+      setIsEditDialogOpen(false)
+      toast({
+        title: "Event Updated",
+        description: "Event details have been successfully synchronized across the platform.",
+        className: "bg-emerald-50 border-emerald-200 text-emerald-900",
+      })
+    }, 1200)
   }
 
   const getStatusBadge = (status: string) => {
@@ -82,7 +127,7 @@ export default function EventDetailsPage() {
             </div>
           </div>
           <div className="flex items-center gap-3">
-            <Button variant="outline" className="gap-2">
+            <Button variant="outline" className="gap-2" onClick={() => setIsEditDialogOpen(true)}>
               <Edit className="h-4 w-4" /> Edit Event
             </Button>
             <Button variant="destructive" className="gap-2">
@@ -110,7 +155,7 @@ export default function EventDetailsPage() {
                 <div className="flex flex-col gap-6">
                   <div>
                     <h3 className="text-xl font-bold mb-3">About this Event</h3>
-                    <p className="text-slate-600 leading-relaxed italic">
+                    <p className="text-slate-600 leading-relaxed">
                       {event.description}
                     </p>
                   </div>
@@ -123,7 +168,7 @@ export default function EventDetailsPage() {
                         </div>
                         <div>
                           <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">Start Time</p>
-                          <p className="text-sm font-medium">{event.startDate}</p>
+                          <p className="text-sm font-medium">{new Date(event.startDate).toLocaleString()}</p>
                         </div>
                       </div>
                       <div className="flex items-start gap-3">
@@ -132,7 +177,7 @@ export default function EventDetailsPage() {
                         </div>
                         <div>
                           <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">End Time</p>
-                          <p className="text-sm font-medium">{event.endDate}</p>
+                          <p className="text-sm font-medium">{new Date(event.endDate).toLocaleString()}</p>
                         </div>
                       </div>
                     </div>
@@ -153,7 +198,7 @@ export default function EventDetailsPage() {
                         </div>
                         <div>
                           <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">Category</p>
-                          <Badge variant="outline" className="mt-1">{event.category}</Badge>
+                          <Badge variant="outline" className="mt-1 capitalize">{event.category}</Badge>
                         </div>
                       </div>
                     </div>
@@ -230,14 +275,14 @@ export default function EventDetailsPage() {
                 <CardTitle className="text-lg">Quick Actions</CardTitle>
               </CardHeader>
               <CardContent className="grid gap-2">
-                <Button variant="outline" className="w-full justify-start gap-2 h-12">
+                <Button variant="outline" className="w-full justify-start gap-2 h-12 text-slate-700">
                   <ExternalLink className="h-4 w-4" /> View Public Page
                 </Button>
-                <Button variant="outline" className="w-full justify-start gap-2 h-12">
+                <Button variant="outline" className="w-full justify-start gap-2 h-12 text-slate-700">
                   <Users className="h-4 w-4" /> Manage Attendees
                 </Button>
-                <Button variant="outline" className="w-full justify-start gap-2 h-12">
-                  <AlertTriangle className="h-4 w-4 text-orange-500" /> Report Concern
+                <Button variant="outline" className="w-full justify-start gap-2 h-12 text-rose-600 hover:text-rose-700">
+                  <AlertTriangle className="h-4 w-4" /> Report Concern
                 </Button>
               </CardContent>
             </Card>
@@ -257,6 +302,133 @@ export default function EventDetailsPage() {
             </Card>
           </div>
         </div>
+
+        {/* Edit Event Dialog */}
+        <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+          <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle className="text-xl flex items-center gap-2">
+                <Edit className="h-5 w-5 text-primary" /> Modify Event Details
+              </DialogTitle>
+              <DialogDescription>
+                Update the official record for Event #{event.id}.
+              </DialogDescription>
+            </DialogHeader>
+            <form onSubmit={handleSaveEdit} className="space-y-6 py-4">
+              <div className="grid gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="editName">Event Name</Label>
+                  <Input 
+                    id="editName" 
+                    value={editForm.name} 
+                    onChange={e => setEditForm({...editForm, name: e.target.value})}
+                    required
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="editCategory">Category</Label>
+                    <Select 
+                      value={editForm.category} 
+                      onValueChange={v => setEditForm({...editForm, category: v})}
+                    >
+                      <SelectTrigger id="editCategory">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="music">Music</SelectItem>
+                        <SelectItem value="tech">Technology</SelectItem>
+                        <SelectItem value="sports">Sports</SelectItem>
+                        <SelectItem value="arts">Arts & Culture</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="editVenue">Venue Name</Label>
+                    <Input 
+                      id="editVenue" 
+                      value={editForm.venue} 
+                      onChange={e => setEditForm({...editForm, venue: e.target.value})}
+                      required
+                    />
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="editAddress">Address</Label>
+                  <Input 
+                    id="editAddress" 
+                    value={editForm.address} 
+                    onChange={e => setEditForm({...editForm, address: e.target.value})}
+                    required
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="editDesc">Full Description</Label>
+                  <Textarea 
+                    id="editDesc" 
+                    value={editForm.description} 
+                    onChange={e => setEditForm({...editForm, description: e.target.value})}
+                    className="min-h-[120px]"
+                    required
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="editStart">Start Date & Time</Label>
+                    <Input 
+                      id="editStart" 
+                      type="datetime-local" 
+                      value={editForm.startDate} 
+                      onChange={e => setEditForm({...editForm, startDate: e.target.value})}
+                      required
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="editEnd">End Date & Time</Label>
+                    <Input 
+                      id="editEnd" 
+                      type="datetime-local" 
+                      value={editForm.endDate} 
+                      onChange={e => setEditForm({...editForm, endDate: e.target.value})}
+                      required
+                    />
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="editPrice">Ticket Price ($)</Label>
+                    <Input 
+                      id="editPrice" 
+                      type="number" 
+                      value={editForm.price} 
+                      onChange={e => setEditForm({...editForm, price: parseFloat(e.target.value)})}
+                      required
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="editCap">Total Capacity</Label>
+                    <Input 
+                      id="editCap" 
+                      type="number" 
+                      value={editForm.totalCapacity} 
+                      onChange={e => setEditForm({...editForm, totalCapacity: parseInt(e.target.value)})}
+                      required
+                    />
+                  </div>
+                </div>
+              </div>
+              <DialogFooter className="pt-4 border-t gap-2 sm:gap-0">
+                <Button variant="outline" type="button" onClick={() => setIsEditDialogOpen(false)}>
+                  Cancel
+                </Button>
+                <Button type="submit" disabled={isSaving} className="bg-primary px-8">
+                  {isSaving ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Save className="h-4 w-4 mr-2" />}
+                  Synchronize Changes
+                </Button>
+              </DialogFooter>
+            </form>
+          </DialogContent>
+        </Dialog>
       </div>
     </DashboardShell>
   )
