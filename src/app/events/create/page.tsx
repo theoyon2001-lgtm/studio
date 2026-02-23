@@ -369,11 +369,10 @@ export default function CreateEventPage() {
                   </div>
                   <Button 
                     type="button" 
-                    variant="outline" 
-                    className="h-10 bg-slate-100 hover:bg-slate-200 border-none font-semibold text-slate-900"
+                    className="h-10 bg-accent hover:bg-accent/90 text-white font-bold px-6 shadow-sm"
                     onClick={addTicketType}
                   >
-                    Add Ticket Type
+                    <Plus className="h-4 w-4 mr-2" /> Add Ticket Type
                   </Button>
                 </div>
                 <CardDescription className="text-slate-500 mt-1">
