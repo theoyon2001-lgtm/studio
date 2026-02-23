@@ -29,13 +29,13 @@
     --chart-3: 13 69% 62%;
     --chart-4: 43 74% 66%;
     --chart-5: 27 87% 67%;
-    --sidebar-background: 262 83% 12%; /* Midnight Purple */
+    --sidebar-background: 217 45% 19%; /* #1b2c48 - Dark Blue requested */
     --sidebar-foreground: 210 40% 98%;
     --sidebar-primary: 263 70% 50%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 262 83% 20%;
+    --sidebar-accent: 217 45% 25%;
     --sidebar-accent-foreground: 210 40% 98%;
-    --sidebar-border: 262 83% 18%;
+    --sidebar-border: 217 45% 22%;
     --sidebar-ring: 262 83% 50%;
   }
 
