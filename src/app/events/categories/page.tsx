@@ -1,9 +1,8 @@
-
 "use client"
 
 import { useState } from "react"
 import { DashboardShell } from "@/components/dashboard-shell"
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -27,12 +26,24 @@ import {
   Search, 
   ChevronRight,
   Hash,
-  Building
+  Building,
+  Loader2,
+  Save,
+  CheckCircle2
 } from "lucide-react"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
 
 export default function CategoriesVenuesPage() {
   const { toast } = useToast()
   const [activeTab, setActiveTab] = useState("categories")
+  const [isSaving, setIsSaving] = useState(false)
 
   // Mock data for categories
   const [categories, setCategories] = useState([
@@ -48,6 +59,9 @@ export default function CategoriesVenuesPage() {
     { id: "2", name: "O2 Arena", address: "London, UK", capacity: "21,000", contact: "events@o2.co.uk" },
     { id: "3", name: "Convention Center", address: "San Francisco, CA", capacity: "5,000", contact: "sfcc@contact.com" },
   ])
+
+  const [editingCategory, setEditingCategory] = useState<typeof categories[0] | null>(null)
+  const [editingVenue, setEditingVenue] = useState<typeof venues[0] | null>(null)
 
   const handleDeleteCategory = (id: string, name: string) => {
     setCategories(categories.filter(c => c.id !== id))
@@ -65,6 +79,38 @@ export default function CategoriesVenuesPage() {
       description: `${name} has been removed from the listings.`,
       variant: "destructive",
     })
+  }
+
+  const handleSaveCategoryEdit = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!editingCategory) return
+    setIsSaving(true)
+    setTimeout(() => {
+      setCategories(prev => prev.map(c => c.id === editingCategory.id ? editingCategory : c))
+      setIsSaving(false)
+      setEditingCategory(null)
+      toast({
+        title: "Category Updated",
+        description: "The category changes have been saved.",
+        className: "bg-emerald-50 border-emerald-200 text-emerald-900",
+      })
+    }, 1000)
+  }
+
+  const handleSaveVenueEdit = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!editingVenue) return
+    setIsSaving(true)
+    setTimeout(() => {
+      setVenues(prev => prev.map(v => v.id === editingVenue.id ? editingVenue : v))
+      setIsSaving(false)
+      setEditingVenue(null)
+      toast({
+        title: "Venue Updated",
+        description: "The venue record has been updated successfully.",
+        className: "bg-emerald-50 border-emerald-200 text-emerald-900",
+      })
+    }, 1000)
   }
 
   const handleAddCategory = (e: React.FormEvent) => {
@@ -143,7 +189,12 @@ export default function CategoriesVenuesPage() {
                             </TableCell>
                             <TableCell className="text-right">
                               <div className="flex justify-end gap-1">
-                                <Button variant="ghost" size="icon" className="h-8 w-8 text-slate-400 hover:text-blue-600">
+                                <Button 
+                                  variant="ghost" 
+                                  size="icon" 
+                                  className="h-8 w-8 text-slate-400 hover:text-blue-600"
+                                  onClick={() => setEditingCategory(cat)}
+                                >
                                   <Edit2 className="h-4 w-4" />
                                 </Button>
                                 <Button 
@@ -239,7 +290,12 @@ export default function CategoriesVenuesPage() {
                             </TableCell>
                             <TableCell className="text-right">
                               <div className="flex justify-end gap-1">
-                                <Button variant="ghost" size="icon" className="h-8 w-8 text-slate-400 hover:text-blue-600">
+                                <Button 
+                                  variant="ghost" 
+                                  size="icon" 
+                                  className="h-8 w-8 text-slate-400 hover:text-blue-600"
+                                  onClick={() => setEditingVenue(venue)}
+                                >
                                   <Edit2 className="h-4 w-4" />
                                 </Button>
                                 <Button 
@@ -298,6 +354,130 @@ export default function CategoriesVenuesPage() {
             </div>
           </TabsContent>
         </Tabs>
+
+        {/* Edit Category Dialog */}
+        <Dialog open={!!editingCategory} onOpenChange={open => !open && setEditingCategory(null)}>
+          <DialogContent className="sm:max-w-[500px]">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <Tag className="h-5 w-5 text-primary" /> Edit Category
+              </DialogTitle>
+              <DialogDescription>
+                Update the metadata for the "{editingCategory?.name}" category.
+              </DialogDescription>
+            </DialogHeader>
+            {editingCategory && (
+              <form onSubmit={handleSaveCategoryEdit} className="space-y-4 py-4">
+                <div className="space-y-2">
+                  <Label htmlFor="editCatName">Display Name</Label>
+                  <Input 
+                    id="editCatName" 
+                    value={editingCategory.name} 
+                    onChange={e => setEditingCategory({...editingCategory, name: e.target.value})}
+                    required
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="editCatSlug">URL Slug</Label>
+                  <div className="relative">
+                    <Hash className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
+                    <Input 
+                      id="editCatSlug" 
+                      value={editingCategory.slug} 
+                      onChange={e => setEditingCategory({...editingCategory, slug: e.target.value})}
+                      className="pl-9"
+                      required
+                    />
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="editCatDesc">Description</Label>
+                  <Textarea 
+                    id="editCatDesc" 
+                    value={editingCategory.description} 
+                    onChange={e => setEditingCategory({...editingCategory, description: e.target.value})}
+                    className="h-24"
+                  />
+                </div>
+                <DialogFooter className="pt-4 border-t gap-2 sm:gap-0">
+                  <Button variant="outline" type="button" onClick={() => setEditingCategory(null)}>
+                    Cancel
+                  </Button>
+                  <Button type="submit" disabled={isSaving} className="bg-primary px-8">
+                    {isSaving ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Save className="h-4 w-4 mr-2" />}
+                    Save Changes
+                  </Button>
+                </DialogFooter>
+              </form>
+            )}
+          </DialogContent>
+        </Dialog>
+
+        {/* Edit Venue Dialog */}
+        <Dialog open={!!editingVenue} onOpenChange={open => !open && setEditingVenue(null)}>
+          <DialogContent className="sm:max-w-[500px]">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <MapPin className="h-5 w-5 text-accent" /> Edit Venue Record
+              </DialogTitle>
+              <DialogDescription>
+                Update the contact and capacity details for {editingVenue?.name}.
+              </DialogDescription>
+            </DialogHeader>
+            {editingVenue && (
+              <form onSubmit={handleSaveVenueEdit} className="space-y-4 py-4">
+                <div className="space-y-2">
+                  <Label htmlFor="editVName">Venue Name</Label>
+                  <Input 
+                    id="editVName" 
+                    value={editingVenue.name} 
+                    onChange={e => setEditingVenue({...editingVenue, name: e.target.value})}
+                    required
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="editVAddress">Full Address</Label>
+                  <Input 
+                    id="editVAddress" 
+                    value={editingVenue.address} 
+                    onChange={e => setEditingVenue({...editingVenue, address: e.target.value})}
+                    required
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="editVCap">Capacity</Label>
+                    <Input 
+                      id="editVCap" 
+                      value={editingVenue.capacity} 
+                      onChange={e => setEditingVenue({...editingVenue, capacity: e.target.value})}
+                      required
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="editVContact">Contact Email</Label>
+                    <Input 
+                      id="editVContact" 
+                      type="email" 
+                      value={editingVenue.contact} 
+                      onChange={e => setEditingVenue({...editingVenue, contact: e.target.value})}
+                      required
+                    />
+                  </div>
+                </div>
+                <DialogFooter className="pt-4 border-t gap-2 sm:gap-0">
+                  <Button variant="outline" type="button" onClick={() => setEditingVenue(null)}>
+                    Cancel
+                  </Button>
+                  <Button type="submit" disabled={isSaving} className="bg-accent hover:bg-accent/90 text-white px-8">
+                    {isSaving ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <CheckCircle2 className="h-4 w-4 mr-2" />}
+                    Update Venue
+                  </Button>
+                </DialogFooter>
+              </form>
+            )}
+          </DialogContent>
+        </Dialog>
       </div>
     </DashboardShell>
   )
