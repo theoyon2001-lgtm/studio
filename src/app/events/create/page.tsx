@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useState, useEffect, useRef } from "react"
@@ -30,7 +29,8 @@ import {
   Plus,
   Trash2,
   Ticket,
-  Info
+  Info,
+  FileEdit
 } from "lucide-react"
 import Link from "next/link"
 import { useToast } from "@/hooks/use-toast"
@@ -46,6 +46,7 @@ export default function CreateEventPage() {
   const router = useRouter()
   const { toast } = useToast()
   const [loading, setLoading] = useState(false)
+  const [isDrafting, setIsDrafting] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   const [formData, setFormData] = useState({
@@ -113,6 +114,19 @@ export default function CreateEventPage() {
     setTicketTypes(ticketTypes.map(t => t.id === id ? { ...t, [field]: value } : t))
   }
 
+  async function handleSaveDraft() {
+    setIsDrafting(true)
+    // Simulate API call
+    setTimeout(() => {
+      setIsDrafting(false)
+      toast({
+        title: "Draft Saved",
+        description: `Event "${formData.name || 'Untitled'}" has been saved to your drafts.`,
+      })
+      router.push("/events/drafts")
+    }, 1000)
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     setLoading(true)
@@ -123,6 +137,7 @@ export default function CreateEventPage() {
       toast({
         title: "Event Created Successfully!",
         description: `Event #${formData.id}: ${formData.name} has been added and is pending review.`,
+        className: "bg-emerald-50 border-emerald-200 text-emerald-900",
       })
       router.push("/events")
     }, 1500)
@@ -131,16 +146,28 @@ export default function CreateEventPage() {
   return (
     <DashboardShell>
       <div className="max-w-4xl mx-auto flex flex-col gap-6">
-        <div className="flex items-center gap-4">
-          <Button variant="ghost" size="icon" asChild className="rounded-full">
-            <Link href="/events">
-              <ArrowLeft className="h-5 w-5" />
-            </Link>
-          </Button>
-          <div>
-            <h1 className="text-3xl font-bold font-headline tracking-tight">Create New Event</h1>
-            <p className="text-muted-foreground">Fill in the details below to launch your event on TicketFlow.</p>
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <Button variant="ghost" size="icon" asChild className="rounded-full">
+              <Link href="/events">
+                <ArrowLeft className="h-5 w-5" />
+              </Link>
+            </Button>
+            <div>
+              <h1 className="text-3xl font-bold font-headline tracking-tight">Create New Event</h1>
+              <p className="text-muted-foreground">Fill in the details below to launch your event on TicketFlow.</p>
+            </div>
           </div>
+          <Button 
+            type="button" 
+            variant="outline" 
+            onClick={handleSaveDraft}
+            disabled={isDrafting || loading}
+            className="gap-2"
+          >
+            {isDrafting ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileEdit className="h-4 w-4" />}
+            Save as Draft
+          </Button>
         </div>
 
         <form onSubmit={handleSubmit}>
@@ -307,7 +334,6 @@ export default function CreateEventPage() {
               </CardContent>
             </Card>
 
-            {/* Re-designed Scheduling Card */}
             <Card className="border-none shadow-sm">
               <CardHeader className="pt-6 px-6">
                 <div className="flex items-center gap-2 mb-1">
@@ -359,7 +385,6 @@ export default function CreateEventPage() {
               </CardContent>
             </Card>
 
-            {/* Re-designed Ticketing Card */}
             <Card className="border-none shadow-sm overflow-hidden">
               <CardHeader className="pt-6 px-6">
                 <div className="flex items-center justify-between">
@@ -434,7 +459,7 @@ export default function CreateEventPage() {
               <Button 
                 type="submit" 
                 className="bg-primary hover:bg-primary/90 px-8"
-                disabled={loading}
+                disabled={loading || isDrafting}
               >
                 {loading ? (
                   <>
@@ -442,7 +467,7 @@ export default function CreateEventPage() {
                   </>
                 ) : (
                   <>
-                    <Save className="h-4 w-4 mr-2" /> Launch Event
+                    <CheckCircle2 className="h-4 w-4 mr-2" /> Launch Event
                   </>
                 )}
               </Button>

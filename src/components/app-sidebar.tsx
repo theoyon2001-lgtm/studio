@@ -71,6 +71,7 @@ const items = [
     iconColor: "text-amber-500",
     items: [
       { title: "All Events", url: "/events" },
+      { title: "Draft Events", url: "/events/drafts" },
       { title: "Approve/Reject", url: "/events/approval" },
       { title: "Featured Events", url: "/events/featured" },
       { title: "Categories & Venues", url: "/events/categories" },
