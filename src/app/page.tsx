@@ -35,6 +35,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { useProfile } from "@/components/profile-provider"
 import Link from "next/link"
 import { useToast } from "@/hooks/use-toast"
+import { cn } from "@/lib/utils"
 
 const revenueData = [
   { name: "Jan", total: 45000 },
@@ -279,14 +280,14 @@ export default function Dashboard() {
               <Button variant="ghost" size="sm" className="text-primary font-bold">View Audit Logs</Button>
             </CardHeader>
             <CardContent className="p-0">
-              <div className="divide-y divide-slate-100">
+              <div className="divide-y divide-slate-100 overflow-x-auto">
                 {[
                   { user: "Emma Wilson", action: "purchased 4 VIP tickets", event: "Tomorrowland 2024", time: "2m ago", color: "bg-blue-100 text-blue-600", initial: "EW" },
                   { user: "LiveNation Global", action: "published event", event: "Summer Jazz Night", time: "15m ago", color: "bg-orange-100 text-orange-600", initial: "LN" },
                   { user: "Michael Ross", action: "refund requested", event: "Tech Summit", time: "1h ago", color: "bg-rose-100 text-rose-600", initial: "MR" },
                   { user: "System", action: "auto-approved", event: "Local Meetup #4", time: "2h ago", color: "bg-emerald-100 text-emerald-600", initial: "SY" },
                 ].map((item, i) => (
-                  <div key={i} className="flex items-center gap-4 p-4 hover:bg-slate-50/50 transition-colors">
+                  <div key={i} className="flex items-center gap-4 p-4 hover:bg-slate-50/50 transition-colors min-w-[400px]">
                     <Avatar className={cn("h-10 w-10 border border-white shadow-sm", item.color)}>
                       <AvatarFallback className="font-bold text-xs">{item.initial}</AvatarFallback>
                     </Avatar>
