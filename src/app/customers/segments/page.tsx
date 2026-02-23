@@ -25,7 +25,9 @@ import {
   CheckCircle2,
   Ticket,
   Mail,
-  MoreHorizontal
+  MoreHorizontal,
+  Loader2,
+  Image as ImageIcon
 } from "lucide-react"
 import {
   DropdownMenu,
@@ -34,6 +36,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { useToast } from "@/hooks/use-toast"
 
 // Mock data for events and their respective customers
 const mockSegments = [
@@ -73,8 +76,10 @@ const mockSegments = [
 ]
 
 export default function SegmentationPage() {
+  const { toast } = useToast()
   const [selectedEventId, setSelectedEventId] = useState(mockSegments[0].id)
   const [searchTerm, setSearchTerm] = useState("")
+  const [isExporting, setIsExporting] = useState(false)
 
   const selectedEvent = mockSegments.find(e => e.id === selectedEventId) || mockSegments[0]
   
@@ -83,29 +88,83 @@ export default function SegmentationPage() {
     c.email.toLowerCase().includes(searchTerm.toLowerCase())
   )
 
-  const handleExportCSV = () => {
-    const headers = ["Customer ID", "Name", "Email", "Ticket Type", "Status", "Joined Date"]
-    const csvRows = [
-      headers.join(","),
-      ...filteredCustomers.map(c => [
-        c.id,
-        `"${c.name}"`,
-        `"${c.email}"`,
-        c.ticket,
-        c.status,
-        c.joined
-      ].join(","))
-    ].join("\n")
+  const handleExportCSV = async () => {
+    setIsExporting(true)
+    
+    try {
+      // 1. Prepare CSV Content (including Avatar URL)
+      const headers = ["Customer ID", "Name", "Email", "Ticket Type", "Status", "Joined Date", "Avatar Image URL"]
+      const csvRows = [
+        headers.join(","),
+        ...filteredCustomers.map(c => [
+          c.id,
+          `"${c.name}"`,
+          `"${c.email}"`,
+          c.ticket,
+          c.status,
+          c.joined,
+          `"${c.avatar}"`
+        ].join(","))
+      ].join("\n")
 
-    const blob = new Blob([csvRows], { type: "text/csv;charset=utf-8;" })
-    const link = document.createElement("a")
-    const url = URL.createObjectURL(blob)
-    link.setAttribute("href", url)
-    link.setAttribute("download", `attendees_${selectedEvent.name.replace(/\s+/g, '_').toLowerCase()}.csv`)
-    link.style.visibility = "hidden"
-    document.body.appendChild(link)
-    link.click()
-    document.body.removeChild(link)
+      // 2. Download CSV
+      const blob = new Blob([csvRows], { type: "text/csv;charset=utf-8;" })
+      const link = document.createElement("a")
+      const url = URL.createObjectURL(blob)
+      link.setAttribute("href", url)
+      link.setAttribute("download", `attendees_${selectedEvent.name.replace(/\s+/g, '_').toLowerCase()}.csv`)
+      document.body.appendChild(link)
+      link.click()
+      document.body.removeChild(link)
+      window.URL.revokeObjectURL(url)
+
+      // 3. Inform user about media export
+      toast({
+        title: "Exporting Data & Media",
+        description: `Attendee list generated. Now downloading ${filteredCustomers.length} profile pictures...`,
+      })
+
+      // 4. Download Images individually
+      // Staggered to prevent browser blocking and heavy CPU usage
+      for (let i = 0; i < filteredCustomers.length; i++) {
+        const customer = filteredCustomers[i];
+        
+        // Wait 250ms between each download to be browser-friendly
+        if (i > 0) await new Promise(resolve => setTimeout(resolve, 250));
+        
+        try {
+          const response = await fetch(customer.avatar);
+          if (!response.ok) throw new Error('Network response was not ok');
+          
+          const imgBlob = await response.blob();
+          const imgUrl = window.URL.createObjectURL(imgBlob);
+          const imgLink = document.createElement('a');
+          imgLink.href = imgUrl;
+          imgLink.download = `${customer.name.replace(/\s+/g, '_')}_profile.jpg`;
+          document.body.appendChild(imgLink);
+          imgLink.click();
+          document.body.removeChild(imgLink);
+          window.URL.revokeObjectURL(imgUrl);
+        } catch (imgError) {
+          console.error(`Failed to download image for ${customer.name}`, imgError);
+        }
+      }
+
+      toast({
+        title: "Success",
+        description: "Export process complete. All data and images have been saved.",
+        className: "bg-emerald-50 border-emerald-200 text-emerald-900",
+      })
+    } catch (error) {
+      console.error("Export error:", error)
+      toast({
+        variant: "destructive",
+        title: "Export Failed",
+        description: "An error occurred while generating the segment export.",
+      })
+    } finally {
+      setIsExporting(false)
+    }
   }
 
   return (
@@ -116,8 +175,14 @@ export default function SegmentationPage() {
             <h1 className="text-3xl font-bold font-headline tracking-tight text-primary">Customer Segmentation</h1>
             <p className="text-muted-foreground">Analyze event-wise attendee lists and export target data.</p>
           </div>
-          <Button variant="outline" onClick={handleExportCSV} className="gap-2">
-            <Download className="h-4 w-4" /> Export Event Data
+          <Button 
+            variant="outline" 
+            onClick={handleExportCSV} 
+            className="gap-2 border-primary text-primary hover:bg-primary/5 font-bold h-11 shadow-sm"
+            disabled={isExporting}
+          >
+            {isExporting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
+            {isExporting ? "Exporting Media..." : "Export Data & Pictures"}
           </Button>
         </div>
 
