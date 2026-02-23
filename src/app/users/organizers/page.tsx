@@ -27,7 +27,9 @@ import {
   Calendar,
   Building2,
   ShieldCheck,
-  UserCog
+  UserCog,
+  Loader2,
+  Save
 } from "lucide-react"
 import {
   DropdownMenu,
@@ -37,73 +39,110 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import { Label } from "@/components/ui/label"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { useToast } from "@/hooks/use-toast"
+
+const initialOrganizers = [
+  { 
+    id: "ORG-8801", 
+    name: "LiveNation Global", 
+    email: "ops@livenation.com", 
+    company: "LiveNation Ent.", 
+    status: "Active", 
+    joined: "Oct 12, 2023",
+    totalEvents: 142,
+    rating: 4.9,
+    avatar: "https://picsum.photos/seed/org1/100/100"
+  },
+  { 
+    id: "ORG-8802", 
+    name: "TechConf SF", 
+    email: "events@techconf.sf", 
+    company: "Independent", 
+    status: "Active", 
+    joined: "Nov 05, 2023",
+    totalEvents: 12,
+    rating: 4.7,
+    avatar: "https://picsum.photos/seed/org2/100/100"
+  },
+  { 
+    id: "ORG-8803", 
+    name: "ArtHouse Collective", 
+    email: "hello@arthouse.co", 
+    company: "Creative Arts Ltd.", 
+    status: "Pending", 
+    joined: "Jan 20, 2024",
+    totalEvents: 5,
+    rating: 4.2,
+    avatar: "https://picsum.photos/seed/org3/100/100"
+  },
+  { 
+    id: "ORG-8804", 
+    name: "Gourmet Group", 
+    email: "partner@gourmet.net", 
+    company: "Foodie Brands", 
+    status: "Active", 
+    joined: "Feb 15, 2024",
+    totalEvents: 28,
+    rating: 4.5,
+    avatar: "https://picsum.photos/seed/org4/100/100"
+  },
+  { 
+    id: "ORG-8805", 
+    name: "Underground Sounds", 
+    email: "booking@underground.uk", 
+    company: "Independent", 
+    status: "Suspended", 
+    joined: "Mar 01, 2024",
+    totalEvents: 18,
+    rating: 3.8,
+    avatar: "https://picsum.photos/seed/org5/100/100"
+  }
+]
 
 export default function OrganizersPage() {
+  const { toast } = useToast()
+  const [organizers, setOrganizers] = useState(initialOrganizers)
   const [searchTerm, setSearchTerm] = useState("")
-
-  const organizers = [
-    { 
-      id: "ORG-8801", 
-      name: "LiveNation Global", 
-      email: "ops@livenation.com", 
-      company: "LiveNation Ent.", 
-      status: "Active", 
-      joined: "Oct 12, 2023",
-      totalEvents: 142,
-      rating: 4.9,
-      avatar: "https://picsum.photos/seed/org1/100/100"
-    },
-    { 
-      id: "ORG-8802", 
-      name: "TechConf SF", 
-      email: "events@techconf.sf", 
-      company: "Independent", 
-      status: "Active", 
-      joined: "Nov 05, 2023",
-      totalEvents: 12,
-      rating: 4.7,
-      avatar: "https://picsum.photos/seed/org2/100/100"
-    },
-    { 
-      id: "ORG-8803", 
-      name: "ArtHouse Collective", 
-      email: "hello@arthouse.co", 
-      company: "Creative Arts Ltd.", 
-      status: "Pending", 
-      joined: "Jan 20, 2024",
-      totalEvents: 5,
-      rating: 4.2,
-      avatar: "https://picsum.photos/seed/org3/100/100"
-    },
-    { 
-      id: "ORG-8804", 
-      name: "Gourmet Group", 
-      email: "partner@gourmet.net", 
-      company: "Foodie Brands", 
-      status: "Active", 
-      joined: "Feb 15, 2024",
-      totalEvents: 28,
-      rating: 4.5,
-      avatar: "https://picsum.photos/seed/org4/100/100"
-    },
-    { 
-      id: "ORG-8805", 
-      name: "Underground Sounds", 
-      email: "booking@underground.uk", 
-      company: "Independent", 
-      status: "Suspended", 
-      joined: "Mar 01, 2024",
-      totalEvents: 18,
-      rating: 3.8,
-      avatar: "https://picsum.photos/seed/org5/100/100"
-    }
-  ]
+  const [editingUser, setEditingUser] = useState<typeof initialOrganizers[0] | null>(null)
+  const [isSaving, setIsSaving] = useState(false)
 
   const filteredOrganizers = organizers.filter(org => 
     org.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
     org.id.toLowerCase().includes(searchTerm.toLowerCase())
   )
+
+  const handleSavePermissions = () => {
+    if (!editingUser) return
+    setIsSaving(true)
+    
+    setTimeout(() => {
+      setOrganizers(prev => prev.map(o => m.id === editingUser.id ? editingUser : o))
+      setIsSaving(false)
+      setEditingUser(null)
+      toast({
+        title: "Organizer Status Updated",
+        description: `Profile credentials for ${editingUser.name} have been updated.`,
+        className: "bg-emerald-50 border-emerald-200 text-emerald-900",
+      })
+    }, 1200)
+  }
 
   const getStatusBadge = (status: string) => {
     switch (status) {
@@ -126,7 +165,7 @@ export default function OrganizersPage() {
             <h1 className="text-3xl font-bold font-headline tracking-tight text-primary">Event Organizers</h1>
             <p className="text-muted-foreground text-sm">Manage verified partners and independent creators hosting events on TicketFlow.</p>
           </div>
-          <Button className="bg-accent hover:bg-accent/90 text-white font-bold h-11 px-6 shadow-lg shadow-accent/20">
+          <Button className="bg-primary hover:bg-primary/90 text-white font-bold h-11 px-6 shadow-lg shadow-primary/20">
             <Plus className="h-4 w-4 mr-2" /> Register New Organizer
           </Button>
         </div>
@@ -253,14 +292,14 @@ export default function OrganizersPage() {
                         <DropdownMenuContent align="end">
                           <DropdownMenuLabel>Organizer Actions</DropdownMenuLabel>
                           <DropdownMenuSeparator />
-                          <DropdownMenuItem className="gap-2">
-                            <UserCog className="h-4 w-4 text-slate-400" /> View Full Profile
+                          <DropdownMenuItem className="gap-2 cursor-pointer" onSelect={() => setEditingUser(org)}>
+                            <UserCog className="h-4 w-4 text-slate-400" /> Edit Permissions
                           </DropdownMenuItem>
-                          <DropdownMenuItem className="gap-2">
+                          <DropdownMenuItem className="gap-2 cursor-pointer">
                             <Ticket className="h-4 w-4 text-slate-400" /> Audit Events
                           </DropdownMenuItem>
                           <DropdownMenuSeparator />
-                          <DropdownMenuItem className="text-rose-600 font-bold gap-2">
+                          <DropdownMenuItem className="text-rose-600 font-bold gap-2 cursor-pointer">
                             <ShieldCheck className="h-4 w-4" /> Suspend Account
                           </DropdownMenuItem>
                         </DropdownMenuContent>
@@ -272,6 +311,74 @@ export default function OrganizersPage() {
             </Table>
           </CardContent>
         </Card>
+
+        {/* Edit Organizer Permissions Dialog */}
+        <Dialog open={!!editingUser} onOpenChange={(open) => !open && setEditingUser(null)}>
+          <DialogContent className="sm:max-w-[425px]">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <UserCog className="h-5 w-5 text-blue-600" /> Organizer Permissions
+              </DialogTitle>
+              <DialogDescription>
+                Update account eligibility and verification for <span className="font-bold text-slate-900">{editingUser?.name}</span>.
+              </DialogDescription>
+            </DialogHeader>
+            {editingUser && (
+              <div className="space-y-6 pt-4">
+                <div className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="org-status">Account Status</Label>
+                    <Select 
+                      value={editingUser.status} 
+                      onValueChange={(v) => setEditingUser({...editingUser, status: v})}
+                    >
+                      <SelectTrigger id="org-status" className="h-11">
+                        <SelectValue placeholder="Select status" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="Active">Active (Verified)</SelectItem>
+                        <SelectItem value="Suspended">Suspended</SelectItem>
+                        <SelectItem value="Pending">Pending Review</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <Label>Organization Type</Label>
+                    <div className="p-3 bg-slate-50 rounded-lg border flex items-center gap-3">
+                      <Building2 className="h-5 w-5 text-slate-400" />
+                      <div>
+                        <p className="text-sm font-bold text-slate-900">{editingUser.company}</p>
+                        <p className="text-[10px] text-muted-foreground uppercase tracking-widest">Business Entity</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="bg-blue-50 p-4 rounded-xl border border-blue-100 flex items-start gap-3">
+                  <ShieldCheck className="h-5 w-5 text-blue-600 shrink-0" />
+                  <p className="text-xs text-blue-700 leading-tight">
+                    Verified organizers can launch public events and request payouts without manual per-transaction secondary checks.
+                  </p>
+                </div>
+
+                <DialogFooter className="gap-2 sm:gap-0">
+                  <Button variant="outline" className="flex-1" onClick={() => setEditingUser(null)}>
+                    Cancel
+                  </Button>
+                  <Button 
+                    className="flex-1 bg-primary hover:bg-primary/90" 
+                    onClick={handleSavePermissions}
+                    disabled={isSaving}
+                  >
+                    {isSaving ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Save className="h-4 w-4 mr-2" />}
+                    Save Profile
+                  </Button>
+                </DialogFooter>
+              </div>
+            )}
+          </DialogContent>
+        </Dialog>
       </div>
     </DashboardShell>
   )

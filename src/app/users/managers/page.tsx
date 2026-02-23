@@ -25,7 +25,10 @@ import {
   MoreHorizontal,
   ArrowUpRight,
   Briefcase,
-  Users
+  Users,
+  Loader2,
+  Save,
+  CheckCircle2
 } from "lucide-react"
 import {
   DropdownMenu,
@@ -35,68 +38,105 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import { Label } from "@/components/ui/label"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { useToast } from "@/hooks/use-toast"
+
+const initialManagers = [
+  { 
+    id: "MGR-4421", 
+    name: "Marcus Sterling", 
+    email: "m.sterling@livenation.com", 
+    company: "LiveNation Global", 
+    status: "Active", 
+    joined: "Oct 12, 2023",
+    assignedEvents: 42,
+    avatar: "https://picsum.photos/seed/mgr1/100/100"
+  },
+  { 
+    id: "MGR-4422", 
+    name: "Elena Rodriguez", 
+    email: "elena.r@techconf.io", 
+    company: "TechConf Global", 
+    status: "Active", 
+    joined: "Nov 05, 2023",
+    assignedEvents: 12,
+    avatar: "https://picsum.photos/seed/mgr2/100/100"
+  },
+  { 
+    id: "MGR-4423", 
+    name: "Julian Cho", 
+    email: "j.cho@arthouse.co", 
+    company: "ArtHouse Collective", 
+    status: "Suspended", 
+    joined: "Jan 20, 2024",
+    assignedEvents: 8,
+    avatar: "https://picsum.photos/seed/mgr3/100/100"
+  },
+  { 
+    id: "MGR-4424", 
+    name: "Sarah Vane", 
+    email: "s.vane@gourmet.net", 
+    company: "Gourmet Group", 
+    status: "Active", 
+    joined: "Feb 15, 2024",
+    assignedEvents: 15,
+    avatar: "https://picsum.photos/seed/mgr4/100/100"
+  },
+  { 
+    id: "MGR-4425", 
+    name: "Arthur Dent", 
+    email: "a.dent@galaxy.com", 
+    company: "Universal Events", 
+    status: "Active", 
+    joined: "Mar 01, 2024",
+    assignedEvents: 28,
+    avatar: "https://picsum.photos/seed/mgr5/100/100"
+  }
+]
 
 export default function CompanyManagersPage() {
+  const { toast } = useToast()
+  const [managers, setManagers] = useState(initialManagers)
   const [searchTerm, setSearchTerm] = useState("")
-
-  const managers = [
-    { 
-      id: "MGR-4421", 
-      name: "Marcus Sterling", 
-      email: "m.sterling@livenation.com", 
-      company: "LiveNation Global", 
-      status: "Active", 
-      joined: "Oct 12, 2023",
-      assignedEvents: 42,
-      avatar: "https://picsum.photos/seed/mgr1/100/100"
-    },
-    { 
-      id: "MGR-4422", 
-      name: "Elena Rodriguez", 
-      email: "elena.r@techconf.io", 
-      company: "TechConf Global", 
-      status: "Active", 
-      joined: "Nov 05, 2023",
-      assignedEvents: 12,
-      avatar: "https://picsum.photos/seed/mgr2/100/100"
-    },
-    { 
-      id: "MGR-4423", 
-      name: "Julian Cho", 
-      email: "j.cho@arthouse.co", 
-      company: "ArtHouse Collective", 
-      status: "Suspended", 
-      joined: "Jan 20, 2024",
-      assignedEvents: 8,
-      avatar: "https://picsum.photos/seed/mgr3/100/100"
-    },
-    { 
-      id: "MGR-4424", 
-      name: "Sarah Vane", 
-      email: "s.vane@gourmet.net", 
-      company: "Gourmet Group", 
-      status: "Active", 
-      joined: "Feb 15, 2024",
-      assignedEvents: 15,
-      avatar: "https://picsum.photos/seed/mgr4/100/100"
-    },
-    { 
-      id: "MGR-4425", 
-      name: "Arthur Dent", 
-      email: "a.dent@galaxy.com", 
-      company: "Universal Events", 
-      status: "Active", 
-      joined: "Mar 01, 2024",
-      assignedEvents: 28,
-      avatar: "https://picsum.photos/seed/mgr5/100/100"
-    }
-  ]
+  const [editingUser, setEditingUser] = useState<typeof initialManagers[0] | null>(null)
+  const [isSaving, setIsSaving] = useState(false)
 
   const filteredManagers = managers.filter(mgr => 
     mgr.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
     mgr.company.toLowerCase().includes(searchTerm.toLowerCase())
   )
+
+  const handleSavePermissions = () => {
+    if (!editingUser) return
+    setIsSaving(true)
+    
+    setTimeout(() => {
+      setManagers(prev => prev.map(m => m.id === editingUser.id ? editingUser : m))
+      setIsSaving(false)
+      setEditingUser(null)
+      toast({
+        title: "Manager Permissions Updated",
+        description: `Access levels for ${editingUser.name} have been synchronized.`,
+        className: "bg-emerald-50 border-emerald-200 text-emerald-900",
+      })
+    }, 1200)
+  }
 
   return (
     <DashboardShell>
@@ -106,7 +146,7 @@ export default function CompanyManagersPage() {
             <h1 className="text-3xl font-bold font-headline tracking-tight text-primary">Company Managers</h1>
             <p className="text-muted-foreground text-sm">Oversee accounts with high-level administrative access to specific companies and event portfolios.</p>
           </div>
-          <Button className="bg-accent hover:bg-accent/90 text-white font-bold h-11 px-6 shadow-lg shadow-accent/20">
+          <Button className="bg-primary hover:bg-primary/90 text-white font-bold h-11 px-6 shadow-lg shadow-primary/20">
             <Plus className="h-4 w-4 mr-2" /> Add Company Manager
           </Button>
         </div>
@@ -230,14 +270,14 @@ export default function CompanyManagersPage() {
                         <DropdownMenuContent align="end">
                           <DropdownMenuLabel>Manager Actions</DropdownMenuLabel>
                           <DropdownMenuSeparator />
-                          <DropdownMenuItem className="gap-2">
+                          <DropdownMenuItem className="gap-2 cursor-pointer" onSelect={() => setEditingUser(mgr)}>
                             <UserCog className="h-4 w-4 text-slate-400" /> Edit Permissions
                           </DropdownMenuItem>
-                          <DropdownMenuItem className="gap-2">
+                          <DropdownMenuItem className="gap-2 cursor-pointer">
                             <Building2 className="h-4 w-4 text-slate-400" /> Manage Company
                           </DropdownMenuItem>
                           <DropdownMenuSeparator />
-                          <DropdownMenuItem className="text-rose-600 font-bold gap-2">
+                          <DropdownMenuItem className="text-rose-600 font-bold gap-2 cursor-pointer">
                             <ShieldCheck className="h-4 w-4" /> Revoke Access
                           </DropdownMenuItem>
                         </DropdownMenuContent>
@@ -249,6 +289,74 @@ export default function CompanyManagersPage() {
             </Table>
           </CardContent>
         </Card>
+
+        {/* Edit Manager Permissions Dialog */}
+        <Dialog open={!!editingUser} onOpenChange={(open) => !open && setEditingUser(null)}>
+          <DialogContent className="sm:max-w-[425px]">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <UserCog className="h-5 w-5 text-blue-600" /> Manager Permissions
+              </DialogTitle>
+              <DialogDescription>
+                Update portfolio access and company status for <span className="font-bold text-slate-900">{editingUser?.name}</span>.
+              </DialogDescription>
+            </DialogHeader>
+            {editingUser && (
+              <div className="space-y-6 pt-4">
+                <div className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="mgr-status">Account Status</Label>
+                    <Select 
+                      value={editingUser.status} 
+                      onValueChange={(v) => setEditingUser({...editingUser, status: v})}
+                    >
+                      <SelectTrigger id="mgr-status" className="h-11">
+                        <SelectValue placeholder="Select status" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="Active">Active</SelectItem>
+                        <SelectItem value="Suspended">Suspended</SelectItem>
+                        <SelectItem value="Pending">Pending Review</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <Label>Portfolio Context</Label>
+                    <div className="p-3 bg-slate-50 rounded-lg border flex items-center gap-3">
+                      <Building2 className="h-5 w-5 text-slate-400" />
+                      <div>
+                        <p className="text-sm font-bold text-slate-900">{editingUser.company}</p>
+                        <p className="text-[10px] text-muted-foreground uppercase tracking-widest">Global Corporate Partner</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="bg-blue-50 p-4 rounded-xl border border-blue-100 flex items-start gap-3">
+                  <ShieldCheck className="h-5 w-5 text-blue-600 shrink-0" />
+                  <p className="text-xs text-blue-700 leading-tight">
+                    Company Managers have specialized access to financial payout triggers and organizer onboarding for their respective brands.
+                  </p>
+                </div>
+
+                <DialogFooter className="gap-2 sm:gap-0">
+                  <Button variant="outline" className="flex-1" onClick={() => setEditingUser(null)}>
+                    Cancel
+                  </Button>
+                  <Button 
+                    className="flex-1 bg-primary hover:bg-primary/90" 
+                    onClick={handleSavePermissions}
+                    disabled={isSaving}
+                  >
+                    {isSaving ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Save className="h-4 w-4 mr-2" />}
+                    Sync Permissions
+                  </Button>
+                </DialogFooter>
+              </div>
+            )}
+          </DialogContent>
+        </Dialog>
       </div>
     </DashboardShell>
   )
