@@ -29,10 +29,20 @@ import {
   Users,
   Fingerprint,
   Upload,
-  X
+  X,
+  Plus,
+  Trash2,
+  Ticket
 } from "lucide-react"
 import Link from "next/link"
 import { useToast } from "@/hooks/use-toast"
+
+interface TicketType {
+  id: string
+  name: string
+  price: string
+  quantity: string
+}
 
 export default function CreateEventPage() {
   const router = useRouter()
@@ -50,9 +60,11 @@ export default function CreateEventPage() {
     bannerUrl: "",
     eventDate: "",
     registrationDeadline: "",
-    price: "",
-    totalSeats: "",
   })
+
+  const [ticketTypes, setTicketTypes] = useState<TicketType[]>([
+    { id: "1", name: "General Admission", price: "25", quantity: "" }
+  ])
 
   // Auto-generate Event ID on component mount
   useEffect(() => {
@@ -79,6 +91,29 @@ export default function CreateEventPage() {
     setFormData(prev => ({ ...prev, bannerUrl: "" }));
     if (fileInputRef.current) fileInputRef.current.value = "";
   };
+
+  const addTicketType = () => {
+    setTicketTypes([
+      ...ticketTypes,
+      { id: Math.random().toString(36).substr(2, 9), name: "", price: "", quantity: "" }
+    ])
+  }
+
+  const removeTicketType = (id: string) => {
+    if (ticketTypes.length === 1) {
+      toast({
+        title: "Action Restricted",
+        description: "At least one ticket type is required for an event.",
+        variant: "destructive"
+      })
+      return
+    }
+    setTicketTypes(ticketTypes.filter(t => t.id !== id))
+  }
+
+  const updateTicketType = (id: string, field: keyof TicketType, value: string) => {
+    setTicketTypes(ticketTypes.map(t => t.id === id ? { ...t, [field]: value } : t))
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -306,43 +341,67 @@ export default function CreateEventPage() {
                 </CardContent>
               </Card>
 
-              <Card className="border-none shadow-sm">
+              <Card className="border-none shadow-sm h-fit">
                 <CardHeader className="bg-slate-50/50 border-b">
                   <div className="flex items-center gap-2">
-                    <DollarSign className="h-5 w-5 text-primary" />
-                    <CardTitle className="text-lg">Pricing & Capacity</CardTitle>
+                    <Ticket className="h-5 w-5 text-primary" />
+                    <CardTitle className="text-lg">Ticketing</CardTitle>
                   </div>
+                  <CardDescription>Add different ticket types for your event.</CardDescription>
                 </CardHeader>
-                <CardContent className="grid gap-4 pt-6">
-                  <div className="space-y-2">
-                    <Label htmlFor="price">Ticket Amount ($)</Label>
-                    <div className="relative">
-                      <DollarSign className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                      <Input 
-                        id="price" 
-                        type="number" 
-                        placeholder="0.00" 
-                        className="pl-9" 
-                        required 
-                        value={formData.price}
-                        onChange={(e) => setFormData({...formData, price: e.target.value})}
-                      />
+                <CardContent className="pt-6 space-y-4">
+                  {ticketTypes.map((ticket, index) => (
+                    <div key={ticket.id} className="p-4 rounded-xl border bg-slate-50/30 flex flex-col md:flex-row items-end gap-4 relative group">
+                      <div className="flex-1 w-full space-y-2">
+                        <Label className="text-xs font-bold uppercase tracking-wider text-slate-500">Type Name</Label>
+                        <Input 
+                          placeholder="e.g. VIP" 
+                          value={ticket.name}
+                          onChange={(e) => updateTicketType(ticket.id, "name", e.target.value)}
+                          className="bg-white"
+                        />
+                      </div>
+                      <div className="w-full md:w-24 space-y-2">
+                        <Label className="text-xs font-bold uppercase tracking-wider text-slate-500">Price ($)</Label>
+                        <Input 
+                          type="number" 
+                          placeholder="0" 
+                          value={ticket.price}
+                          onChange={(e) => updateTicketType(ticket.id, "price", e.target.value)}
+                          className="bg-white"
+                        />
+                      </div>
+                      <div className="w-full md:w-24 space-y-2">
+                        <Label className="text-xs font-bold uppercase tracking-wider text-slate-500">Quantity</Label>
+                        <Input 
+                          type="number" 
+                          placeholder="∞" 
+                          value={ticket.quantity}
+                          onChange={(e) => updateTicketType(ticket.id, "quantity", e.target.value)}
+                          className="bg-white"
+                        />
+                      </div>
+                      <Button 
+                        type="button" 
+                        variant="destructive" 
+                        size="icon" 
+                        className="shrink-0 h-10 w-10 md:w-auto md:px-4 md:gap-2"
+                        onClick={() => removeTicketType(ticket.id)}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                        <span className="md:inline hidden">Remove</span>
+                      </Button>
                     </div>
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="seats">Total Seat Number (Optional)</Label>
-                    <div className="relative">
-                      <Users className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                      <Input 
-                        id="seats" 
-                        type="number" 
-                        placeholder="Unlimited" 
-                        className="pl-9" 
-                        value={formData.totalSeats}
-                        onChange={(e) => setFormData({...formData, totalSeats: e.target.value})}
-                      />
-                    </div>
-                  </div>
+                  ))}
+                  
+                  <Button 
+                    type="button" 
+                    variant="outline" 
+                    className="w-full border-dashed border-2 h-12 gap-2 font-bold"
+                    onClick={addTicketType}
+                  >
+                    <Plus className="h-4 w-4" /> Add Ticket Type
+                  </Button>
                 </CardContent>
               </Card>
             </div>
