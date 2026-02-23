@@ -35,6 +35,17 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
@@ -51,6 +62,7 @@ export default function EventDetailsPage() {
   const router = useRouter()
   const { toast } = useToast()
   const [isSaving, setIsSaving] = useState(false)
+  const [isDeleting, setIsDeleting] = useState(false)
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false)
 
   // State-driven event data for real-time updates
@@ -94,6 +106,20 @@ export default function EventDetailsPage() {
     }, 1200)
   }
 
+  const handleDelete = () => {
+    setIsDeleting(true)
+    // Simulate API deletion
+    setTimeout(() => {
+      setIsDeleting(false)
+      toast({
+        title: "Event Deleted",
+        description: `Event #${event.id} has been permanently removed from the system.`,
+        variant: "destructive",
+      })
+      router.push("/events")
+    }, 1500)
+  }
+
   const getStatusBadge = (status: string) => {
     switch (status) {
       case "Approved":
@@ -130,9 +156,35 @@ export default function EventDetailsPage() {
             <Button variant="outline" className="gap-2" onClick={() => setIsEditDialogOpen(true)}>
               <Edit className="h-4 w-4" /> Edit Event
             </Button>
-            <Button variant="destructive" className="gap-2">
-              <Trash className="h-4 w-4" /> Delete
-            </Button>
+            
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button variant="destructive" className="gap-2">
+                  <Trash className="h-4 w-4" /> Delete
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    This action cannot be undone. This will permanently delete <strong>{event.name}</strong> and remove all associated ticket data from our servers.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
+                  <AlertDialogAction 
+                    onClick={(e) => {
+                      e.preventDefault()
+                      handleDelete()
+                    }}
+                    className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                    disabled={isDeleting}
+                  >
+                    {isDeleting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : "Yes, Delete Event"}
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
           </div>
         </div>
 
