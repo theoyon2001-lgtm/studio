@@ -158,7 +158,7 @@ export default function Dashboard() {
             <div>
               <h1 className="text-2xl md:text-4xl font-black tracking-tight flex flex-wrap items-center gap-x-3">
                 <span className="text-slate-500 font-medium">{greeting},</span>
-                <span className="bg-gradient-to-r from-primary via-purple-600 to-accent bg-clip-text text-transparent drop-shadow-sm">
+                <span className="bg-gradient-to-r from-primary via-blue-600 to-accent bg-clip-text text-transparent drop-shadow-sm">
                   {adminName}
                 </span>
               </h1>

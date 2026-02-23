@@ -10,33 +10,33 @@
     --card-foreground: 222 47% 11%;
     --popover: 0 0% 100%;
     --popover-foreground: 222 47% 11%;
-    --primary: 262 83% 28%; /* Deep Purple */
+    --primary: 217 45% 19%; /* #1b2c48 - Dark Blue */
     --primary-foreground: 210 40% 98%;
     --secondary: 210 40% 96.1%;
     --secondary-foreground: 222.2 47.4% 11.2%;
     --muted: 210 40% 90%;
     --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 263 70% 50%; /* Luminous Purple */
+    --accent: 217 70% 45%; /* A vibrant blue accent replacing purple */
     --accent-foreground: 210 40% 98%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 40% 98%;
     --border: 214.3 31.8% 91.4%;
     --input: 214.3 31.8% 91.4%;
-    --ring: 262 83% 50%;
+    --ring: 217 45% 19%;
     --radius: 0.75rem;
-    --chart-1: 262 83% 50%;
+    --chart-1: 217 45% 19%;
     --chart-2: 212 95% 68%;
     --chart-3: 13 69% 62%;
     --chart-4: 43 74% 66%;
     --chart-5: 27 87% 67%;
-    --sidebar-background: 217 45% 19%; /* #1b2c48 - Dark Blue requested */
+    --sidebar-background: 217 45% 19%; /* #1b2c48 */
     --sidebar-foreground: 210 40% 98%;
-    --sidebar-primary: 263 70% 50%;
+    --sidebar-primary: 217 70% 45%;
     --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 217 45% 25%;
     --sidebar-accent-foreground: 210 40% 98%;
     --sidebar-border: 217 45% 22%;
-    --sidebar-ring: 262 83% 50%;
+    --sidebar-ring: 217 45% 19%;
   }
 
   .dark {
