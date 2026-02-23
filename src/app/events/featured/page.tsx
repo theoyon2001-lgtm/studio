@@ -3,10 +3,11 @@
 
 import { useState } from "react"
 import { DashboardShell } from "@/components/dashboard-shell"
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
 import { useToast } from "@/hooks/use-toast"
 import { 
   Star, 
@@ -20,14 +21,43 @@ import {
   LayoutGrid,
   Sparkles,
   Info,
-  CheckCircle2
+  CheckCircle2,
+  Loader2,
+  Calendar
 } from "lucide-react"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import Image from "next/image"
 import Link from "next/link"
 import { cn } from "@/lib/utils"
 
+// Mock pool of available events to feature
+const ALL_PLATFORM_EVENTS = [
+  { id: "evt-101", name: "Summer Jazz Gala", organizer: "Blue Note", date: "Aug 12, 2024", image: "https://picsum.photos/seed/jazz/800/600" },
+  { id: "evt-102", name: "Deep House Night", organizer: "Underground", date: "Sep 05, 2024", image: "https://picsum.photos/seed/house/800/600" },
+  { id: "evt-103", name: "Tech Startup Pitch", organizer: "VC Hub", date: "Oct 20, 2024", image: "https://picsum.photos/seed/pitch/800/600" },
+  { id: "evt-104", name: "Vegan Food Expo", organizer: "Green Plate", date: "Nov 15, 2024", image: "https://picsum.photos/seed/food/800/600" },
+]
+
 export default function FeaturedEventsPage() {
   const { toast } = useToast()
+  const [isAddDialogOpen, setIsAddDialogOpen] = useState(false)
+  const [isSaving, setIsSaving] = useState(false)
+  const [selectedEventId, setSelectedEventId] = useState("")
   
   const [featuredEvents, setFeaturedEvents] = useState([
     { 
@@ -65,25 +95,39 @@ export default function FeaturedEventsPage() {
     },
   ])
 
-  const handleAdd = () => {
-    const newId = (Math.random() * 1000).toFixed(0);
-    const newEvent = {
-      id: newId,
-      name: "Dynamic Spotlight Event",
-      organizer: "Internal Partner",
-      priority: featuredEvents.length + 1,
-      date: "TBD",
-      image: `https://picsum.photos/seed/newfeat${newId}/800/600`,
-      status: "Approved",
-      impressions: "0",
-      ctr: "0.0%"
-    };
-    setFeaturedEvents([...featuredEvents, newEvent]);
-    toast({
-      title: "Success",
-      description: "A new event has been added to the featured highlights.",
-      className: "bg-emerald-50 border-emerald-200 text-emerald-900",
-    });
+  const handleAddFeatured = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!selectedEventId) return
+
+    setIsSaving(true)
+    const eventToFeature = ALL_PLATFORM_EVENTS.find(e => e.id === selectedEventId)
+
+    setTimeout(() => {
+      if (eventToFeature) {
+        const newFeatured = {
+          id: eventToFeature.id,
+          name: eventToFeature.name,
+          organizer: eventToFeature.organizer,
+          priority: featuredEvents.length + 1,
+          date: eventToFeature.date,
+          image: eventToFeature.image,
+          status: "Approved",
+          impressions: "0",
+          ctr: "0.0%"
+        }
+        setFeaturedEvents([...featuredEvents, newFeatured])
+      }
+      
+      setIsSaving(false)
+      setIsAddDialogOpen(false)
+      setSelectedEventId("")
+      
+      toast({
+        title: "Event Featured",
+        description: "The selected event has been promoted to the homepage spotlights.",
+        className: "bg-emerald-50 border-emerald-200 text-emerald-900",
+      })
+    }, 1000)
   }
 
   const handleRemove = (id: string, name: string) => {
@@ -92,13 +136,6 @@ export default function FeaturedEventsPage() {
       title: "Removed from Featured",
       description: `${name} will no longer be highlighted on the front page.`,
       variant: "destructive",
-    })
-  }
-
-  const handleEdit = (name: string) => {
-    toast({
-      title: "Edit Mode Active",
-      description: `Opening configuration editor for ${name}.`,
     })
   }
 
@@ -141,12 +178,69 @@ export default function FeaturedEventsPage() {
             </div>
             <p className="text-muted-foreground text-sm">Organize and prioritize the main attractions on your front page.</p>
           </div>
-          <Button 
-            className="bg-primary hover:bg-primary/90 text-white font-bold h-11 px-6 shadow-lg shadow-primary/20"
-            onClick={handleAdd}
-          >
-            <Plus className="h-4 w-4 mr-2" /> Feature New Event
-          </Button>
+
+          <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
+            <DialogTrigger asChild>
+              <Button 
+                className="bg-primary hover:bg-primary/90 text-white font-bold h-11 px-6 shadow-lg shadow-primary/20"
+              >
+                <Plus className="h-4 w-4 mr-2" /> Feature New Event
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-[500px]">
+              <DialogHeader>
+                <DialogTitle className="flex items-center gap-2">
+                  <Sparkles className="h-5 w-5 text-accent" /> Promote to Featured
+                </DialogTitle>
+                <DialogDescription>
+                  Select an approved event to highlight at the top of the platform homepage.
+                </DialogDescription>
+              </DialogHeader>
+              <form onSubmit={handleAddFeatured} className="space-y-6 py-4">
+                <div className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="eventSelect">Select Event</Label>
+                    <Select value={selectedEventId} onValueChange={setSelectedEventId}>
+                      <SelectTrigger className="h-12">
+                        <SelectValue placeholder="Search available events..." />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {ALL_PLATFORM_EVENTS.map((evt) => (
+                          <SelectItem key={evt.id} value={evt.id}>
+                            <div className="flex items-center gap-3">
+                              <div className="h-8 w-10 rounded overflow-hidden relative">
+                                <Image src={evt.image} alt={evt.name} fill className="object-cover" />
+                              </div>
+                              <div className="flex flex-col text-left">
+                                <span className="font-bold text-sm leading-tight">{evt.name}</span>
+                                <span className="text-[10px] text-muted-foreground italic">by {evt.organizer}</span>
+                              </div>
+                            </div>
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div className="p-4 bg-blue-50 rounded-xl border border-blue-100 flex items-start gap-3">
+                    <Info className="h-5 w-5 text-blue-600 shrink-0 mt-0.5" />
+                    <p className="text-xs text-blue-700 leading-relaxed">
+                      Featured events receive up to <strong>15x more impressions</strong>. Ensure the event banner is high resolution for best results.
+                    </p>
+                  </div>
+                </div>
+                <DialogFooter className="gap-2 sm:gap-0">
+                  <Button variant="outline" type="button" onClick={() => setIsAddDialogOpen(false)}>
+                    Cancel
+                  </Button>
+                  <Button type="submit" disabled={isSaving || !selectedEventId} className="bg-primary px-8">
+                    {isSaving ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <CheckCircle2 className="h-4 w-4 mr-2" />}
+                    Confirm Feature
+                  </Button>
+                </DialogFooter>
+              </form>
+            </DialogContent>
+          </Dialog>
         </div>
 
         <div className="grid gap-4 md:grid-cols-3">
@@ -197,7 +291,7 @@ export default function FeaturedEventsPage() {
             {featuredEvents.length > 0 ? (
               featuredEvents.map((event, index) => (
                 <div 
-                  key={event.id}
+                  key={event.id + index}
                   className={cn(
                     "group relative flex items-center gap-6 p-4 bg-white rounded-2xl border border-slate-100 shadow-sm transition-all hover:shadow-md hover:border-accent/20",
                     index === 0 && "border-l-4 border-l-accent"
@@ -246,7 +340,7 @@ export default function FeaturedEventsPage() {
                         <p className="text-sm text-muted-foreground flex items-center gap-2">
                           <span className="font-medium text-primary">{event.organizer}</span>
                           <span className="text-slate-300">•</span>
-                          <span>{event.date}</span>
+                          <span className="flex items-center gap-1"><Calendar className="h-3 w-3" /> {event.date}</span>
                         </p>
                       </div>
                       <div className="flex items-center gap-6 pr-4">
@@ -271,15 +365,6 @@ export default function FeaturedEventsPage() {
                     <Button 
                       variant="ghost" 
                       size="icon" 
-                      title="Edit Event" 
-                      className="h-10 w-10 text-slate-400 hover:text-blue-600 hover:bg-blue-50"
-                      onClick={() => handleEdit(event.name)}
-                    >
-                      <Edit3 className="h-5 w-5" />
-                    </Button>
-                    <Button 
-                      variant="ghost" 
-                      size="icon" 
                       title="Remove from Featured"
                       className="h-10 w-10 text-slate-400 hover:text-rose-600 hover:bg-rose-50"
                       onClick={() => handleRemove(event.id, event.name)}
@@ -298,7 +383,7 @@ export default function FeaturedEventsPage() {
                 <p className="text-sm text-muted-foreground max-w-xs mt-2">
                   Highlight your best events to boost sales and platform visibility.
                 </p>
-                <Button className="mt-6 bg-primary font-bold" onClick={handleAdd}>
+                <Button className="mt-6 bg-primary font-bold" onClick={() => setIsAddDialogOpen(true)}>
                   Start Featuring Events
                 </Button>
               </div>
