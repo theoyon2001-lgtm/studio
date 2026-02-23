@@ -20,7 +20,6 @@ import {
   Search, 
   Plus, 
   Filter, 
-  MoreHorizontal, 
   UserCog, 
   UserX, 
   UserCheck, 
@@ -32,7 +31,8 @@ import {
   User as UserIcon,
   Activity,
   Save,
-  Loader2
+  Loader2,
+  X
 } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 import {
@@ -50,6 +50,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
+  DialogTrigger,
 } from "@/components/ui/dialog"
 import {
   Select,
@@ -74,7 +75,15 @@ export default function UserManagement() {
   const [searchTerm, setSearchTerm] = useState("")
   const [selectedUser, setSelectedUser] = useState<typeof initialUsers[0] | null>(null)
   const [editingUser, setEditingUser] = useState<typeof initialUsers[0] | null>(null)
+  const [isAddUserOpen, setIsAddUserOpen] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
+
+  const [newUser, setNewUser] = useState({
+    name: "",
+    email: "",
+    role: "Customer",
+    status: "Active"
+  })
 
   const filteredUsers = users.filter(user => 
     user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -123,6 +132,30 @@ export default function UserManagement() {
     }, 1000)
   }
 
+  const handleAddUser = (e: React.FormEvent) => {
+    e.preventDefault()
+    setIsSaving(true)
+
+    // Simulate API call
+    setTimeout(() => {
+      const user = {
+        id: Math.random().toString(36).substr(2, 9),
+        ...newUser,
+        joined: new Date().toISOString().split('T')[0],
+        avatar: `https://picsum.photos/seed/${Math.random()}/100/100`
+      }
+      setUsers([user, ...users])
+      setIsSaving(false)
+      setIsAddUserOpen(false)
+      setNewUser({ name: "", email: "", role: "Customer", status: "Active" })
+      toast({
+        title: "Account Created",
+        description: `${user.name} has been added to the platform as a ${user.role}.`,
+        className: "bg-emerald-50 border-emerald-200 text-emerald-900",
+      })
+    }, 1200)
+  }
+
   return (
     <DashboardShell>
       <div className="flex flex-col gap-6 max-w-6xl mx-auto">
@@ -131,9 +164,92 @@ export default function UserManagement() {
             <h1 className="text-3xl font-bold font-headline tracking-tight text-primary">User Management</h1>
             <p className="text-muted-foreground text-sm mt-1">Manage global platform identities, roles, and account accessibility.</p>
           </div>
-          <Button className="bg-primary hover:bg-primary/90 font-bold h-11 px-6 shadow-lg shadow-primary/20">
-            <Plus className="h-4 w-4 mr-2" /> Add New User
-          </Button>
+          
+          <Dialog open={isAddUserOpen} onOpenChange={setIsAddUserOpen}>
+            <DialogTrigger asChild>
+              <Button className="bg-primary hover:bg-primary/90 font-bold h-11 px-6 shadow-lg shadow-primary/20">
+                <Plus className="h-4 w-4 mr-2" /> Add New User
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-[500px]">
+              <DialogHeader>
+                <DialogTitle className="flex items-center gap-2">
+                  <UserIcon className="h-5 w-5 text-primary" /> Create Platform Account
+                </DialogTitle>
+                <DialogDescription>
+                  Invite a new user to TicketFlow. They will receive an automated invitation email.
+                </DialogDescription>
+              </DialogHeader>
+              <form onSubmit={handleAddUser} className="space-y-5 py-4">
+                <div className="grid gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="newName">Full Name</Label>
+                    <Input 
+                      id="newName" 
+                      placeholder="e.g. John Doe" 
+                      required 
+                      value={newUser.name}
+                      onChange={e => setNewUser({...newUser, name: e.target.value})}
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="newEmail">Email Address</Label>
+                    <Input 
+                      id="newEmail" 
+                      type="email"
+                      placeholder="john@example.com" 
+                      required 
+                      value={newUser.email}
+                      onChange={e => setNewUser({...newUser, email: e.target.value})}
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="newRole">Assigned Role</Label>
+                      <Select 
+                        value={newUser.role} 
+                        onValueChange={v => setNewUser({...newUser, role: v})}
+                      >
+                        <SelectTrigger id="newRole">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="Super Admin">Super Admin</SelectItem>
+                          <SelectItem value="Manager">Manager</SelectItem>
+                          <SelectItem value="Organizer">Organizer</SelectItem>
+                          <SelectItem value="Customer">Customer</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="newStatus">Initial Status</Label>
+                      <Select 
+                        value={newUser.status} 
+                        onValueChange={v => setNewUser({...newUser, status: v})}
+                      >
+                        <SelectTrigger id="newStatus">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="Active">Active</SelectItem>
+                          <SelectItem value="Pending">Pending Review</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                </div>
+                <DialogFooter className="pt-4 border-t gap-2 sm:gap-0">
+                  <Button variant="outline" type="button" onClick={() => setIsAddUserOpen(false)}>
+                    Cancel
+                  </Button>
+                  <Button type="submit" disabled={isSaving} className="bg-primary px-8">
+                    {isSaving ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <CheckCircle2 className="h-4 w-4 mr-2" />}
+                    Create Account
+                  </Button>
+                </DialogFooter>
+              </form>
+            </DialogContent>
+          </Dialog>
         </div>
 
         <Card className="border-none shadow-sm bg-white overflow-hidden">
@@ -175,9 +291,15 @@ export default function UserManagement() {
                   filteredUsers.map((user) => (
                     <TableRow key={user.id} className="hover:bg-slate-50 transition-colors group">
                       <TableCell>
-                        <div className="flex flex-col">
-                          <span className="font-bold text-slate-900 text-sm">{user.name}</span>
-                          <span className="text-[10px] text-muted-foreground font-medium uppercase tracking-wider">{user.email}</span>
+                        <div className="flex items-center gap-3">
+                          <Avatar className="h-10 w-10 border border-slate-200">
+                            <AvatarImage src={user.avatar} alt={user.name} />
+                            <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
+                          </Avatar>
+                          <div className="flex flex-col">
+                            <span className="font-bold text-slate-900 text-sm">{user.name}</span>
+                            <span className="text-[10px] text-muted-foreground font-medium uppercase tracking-wider">{user.email}</span>
+                          </div>
                         </div>
                       </TableCell>
                       <TableCell>
